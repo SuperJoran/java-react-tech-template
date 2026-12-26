@@ -41,7 +41,8 @@ class ArchitectureTest {
                 .should(beMappedToTheSchemaOfTheirModule())
                 .because(
                         "a module owns its tables and never reads those of another module; "
-                                + "set @Table(schema = \"<module>\") and keep a copy of other modules' data, fed by their events")
+                                + "set @Table(schema = \"<module>\") and keep a copy of other modules' data, "
+                                + "fed by their events")
                 .check(CLASSES);
     }
 

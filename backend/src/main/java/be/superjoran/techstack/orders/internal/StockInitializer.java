@@ -10,7 +10,7 @@ import be.superjoran.techstack.catalog.events.ProductCreated;
 @Component
 class StockInitializer {
 
-    private static final Logger log = LoggerFactory.getLogger(StockInitializer.class);
+    private static final Logger LOG = LoggerFactory.getLogger(StockInitializer.class);
 
     private final ProductStockRepository products;
 
@@ -21,7 +21,7 @@ class StockInitializer {
     @ApplicationModuleListener
     void on(ProductCreated event) {
         if (products.insertIfAbsent(event.productId(), event.name(), event.price(), event.initialStock()) == 0) {
-            log.debug("Ignored duplicate {}", event);
+            LOG.debug("Ignored duplicate {}", event);
         }
     }
 }

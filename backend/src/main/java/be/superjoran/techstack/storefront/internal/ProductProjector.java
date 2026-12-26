@@ -11,7 +11,7 @@ import be.superjoran.techstack.orders.events.StockChanged;
 @Component
 class ProductProjector {
 
-    private static final Logger log = LoggerFactory.getLogger(ProductProjector.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ProductProjector.class);
 
     private final ProductViewRepository products;
 
@@ -24,7 +24,7 @@ class ProductProjector {
         if (products.insertIfAbsent(
                         event.productId(), event.name(), event.description(), event.price(), event.initialStock())
                 == 0) {
-            log.debug("Ignored duplicate {}", event);
+            LOG.debug("Ignored duplicate {}", event);
         }
     }
 
@@ -37,6 +37,6 @@ class ProductProjector {
             throw new IllegalStateException(
                     "Product %s is not in the storefront yet, cannot apply %s".formatted(event.productId(), event));
         }
-        log.debug("Ignored stale or duplicate {}", event);
+        LOG.debug("Ignored stale or duplicate {}", event);
     }
 }

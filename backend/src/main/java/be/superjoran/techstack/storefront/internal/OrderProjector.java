@@ -10,7 +10,7 @@ import be.superjoran.techstack.orders.events.OrderPlaced;
 @Component
 class OrderProjector {
 
-    private static final Logger log = LoggerFactory.getLogger(OrderProjector.class);
+    private static final Logger LOG = LoggerFactory.getLogger(OrderProjector.class);
 
     private final OrderViewRepository orders;
 
@@ -28,7 +28,7 @@ class OrderProjector {
                         event.total(),
                         event.placedAt())
                 == 0) {
-            log.debug("Ignored duplicate {}", event);
+            LOG.debug("Ignored duplicate {}", event);
         }
     }
 }

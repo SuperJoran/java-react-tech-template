@@ -64,29 +64,7 @@ class DatabaseSchemaTests {
 
     @Test
     void namesEveryConstraintByConvention() {
-        var constraints =
-                JdbcClient.create(dataSource)
-                        .sql(
-                                """
-                                SELECT n.nspname AS schema_name, t.relname AS table_name, c.conname AS name,
-                                       c.contype::text AS type, r.relname AS referenced_table
-                                FROM pg_constraint c
-                                JOIN pg_class t ON t.oid = c.conrelid
-                                JOIN pg_namespace n ON n.oid = t.relnamespace
-                                LEFT JOIN pg_class r ON r.oid = c.confrelid
-                                WHERE n.nspname IN (:schemas)
-                                  AND c.contype <> 'n'
-                                  AND NOT (n.nspname = 'public' AND t.relname = 'flyway_schema_history')\
-                                """)
-                        .param("schemas", CHECKED_SCHEMAS)
-                        .query((rs, row) ->
-                                new DbObject(
-                                        rs.getString("schema_name"),
-                                        rs.getString("table_name"),
-                                        rs.getString("name"),
-                                        rs.getString("type"),
-                                        rs.getString("referenced_table")))
-                        .list();
+        var constraints = constraints();
 
         assertThat(constraints).as("constraints found").isNotEmpty();
         List<String> violations = new ArrayList<>();
@@ -109,29 +87,7 @@ class DatabaseSchemaTests {
 
     @Test
     void namesEveryIndexByConvention() {
-        var indexes =
-                JdbcClient.create(dataSource)
-                        .sql(
-                                """
-                                SELECT i.schemaname AS schema_name, i.tablename AS table_name, i.indexname AS name,
-                                       CASE WHEN c.oid IS NULL THEN 'i' ELSE c.contype::text END AS type
-                                FROM pg_indexes i
-                                LEFT JOIN pg_constraint c
-                                  ON c.conname = i.indexname
-                                 AND c.connamespace = (SELECT oid FROM pg_namespace WHERE nspname = i.schemaname)
-                                 AND c.contype IN ('p', 'u', 'x')
-                                WHERE i.schemaname IN (:schemas)
-                                  AND NOT (i.schemaname = 'public' AND i.tablename = 'flyway_schema_history')\
-                                """)
-                        .param("schemas", CHECKED_SCHEMAS)
-                        .query((rs, row) ->
-                                new DbObject(
-                                        rs.getString("schema_name"),
-                                        rs.getString("table_name"),
-                                        rs.getString("name"),
-                                        rs.getString("type"),
-                                        null))
-                        .list();
+        var indexes = indexes();
 
         assertThat(indexes).as("indexes found").isNotEmpty();
         List<String> violations = new ArrayList<>();
@@ -148,6 +104,56 @@ class DatabaseSchemaTests {
             }
         }
         assertThat(violations).isEmpty();
+    }
+
+    private List<DbObject> constraints() {
+        return JdbcClient.create(dataSource)
+                .sql(
+                        """
+                        SELECT n.nspname AS schema_name, t.relname AS table_name, c.conname AS name,
+                               c.contype::text AS type, r.relname AS referenced_table
+                        FROM pg_constraint c
+                        JOIN pg_class t ON t.oid = c.conrelid
+                        JOIN pg_namespace n ON n.oid = t.relnamespace
+                        LEFT JOIN pg_class r ON r.oid = c.confrelid
+                        WHERE n.nspname IN (:schemas)
+                          AND c.contype <> 'n'
+                          AND NOT (n.nspname = 'public' AND t.relname = 'flyway_schema_history')\
+                        """)
+                .param("schemas", CHECKED_SCHEMAS)
+                .query((rs, row) ->
+                        new DbObject(
+                                rs.getString("schema_name"),
+                                rs.getString("table_name"),
+                                rs.getString("name"),
+                                rs.getString("type"),
+                                rs.getString("referenced_table")))
+                .list();
+    }
+
+    private List<DbObject> indexes() {
+        return JdbcClient.create(dataSource)
+                .sql(
+                        """
+                        SELECT i.schemaname AS schema_name, i.tablename AS table_name, i.indexname AS name,
+                               CASE WHEN c.oid IS NULL THEN 'i' ELSE c.contype::text END AS type
+                        FROM pg_indexes i
+                        LEFT JOIN pg_constraint c
+                          ON c.conname = i.indexname
+                         AND c.connamespace = (SELECT oid FROM pg_namespace WHERE nspname = i.schemaname)
+                         AND c.contype IN ('p', 'u', 'x')
+                        WHERE i.schemaname IN (:schemas)
+                          AND NOT (i.schemaname = 'public' AND i.tablename = 'flyway_schema_history')\
+                        """)
+                .param("schemas", CHECKED_SCHEMAS)
+                .query((rs, row) ->
+                        new DbObject(
+                                rs.getString("schema_name"),
+                                rs.getString("table_name"),
+                                rs.getString("name"),
+                                rs.getString("type"),
+                                null))
+                .list();
     }
 
     private record DbObject(String schema, String table, String name, String type, String referencedTable) {
