@@ -1,5 +1,6 @@
 package be.superjoran.techstack;
 
+import java.nio.file.Path;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,11 @@ class ModularityTest {
     @Test
     void writesDocumentation() {
         new Documenter(modules).writeModulesAsPlantUml().writeIndividualModulesAsPlantUml().writeModuleCanvases();
+
+        assertThat(Path.of("target", "spring-modulith-docs"))
+                .isDirectoryContaining("glob:**/components.puml")
+                .isDirectoryContaining("glob:**/module-catalog.puml")
+                .isDirectoryContaining("glob:**/module-catalog.adoc");
     }
 
     private Stream<String> dependenciesOf(String module) {

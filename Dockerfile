@@ -5,7 +5,7 @@ FROM node:24-alpine AS frontend
 WORKDIR /build
 COPY api/ api/
 COPY frontend/package.json frontend/package-lock.json frontend/
-RUN --mount=type=cache,target=/root/.npm cd frontend && npm ci
+RUN --mount=type=cache,target=/root/.npm cd frontend && npm ci --ignore-scripts
 COPY frontend/ frontend/
 RUN cd frontend && npm run build
 

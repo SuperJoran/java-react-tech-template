@@ -23,7 +23,8 @@ cd frontend && npm ci && npm run dev      # :5173, proxies /api to :8080
 
 `spring-boot:run`, `TestTechStackApplication` and the `app` service in `compose.yaml` activate the Spring profile
 `local`, which loads demo data (five products with ids `00000000-0000-0000-0000-00000000000{1..5}`).
-Without a profile (the default, e.g. `java -jar`) no demo data is loaded.
+Without a profile (the default, e.g. `java -jar`) no demo data is loaded, and there is no default database: set
+`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`.
 The `local` profile also points Docker Compose at `compose.yaml` through an absolute path (Maven resource filtering of
 `@project.basedir@` in `application-local.yml`), so starting `TechStackApplication` from IntelliJ works whatever the
 working directory is (run a Maven build first so `target/classes` is filtered).
