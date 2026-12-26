@@ -2,6 +2,9 @@
 
 Rules for all code in this repository. The `catalog`/`orders` domain is sample code that demonstrates these rules.
 
+The rules in `ArchitectureTest` (`backend/src/test`) apply as well and are not repeated here; its failure messages say what to do instead.
+When you add a deterministic check for a rule in this file, remove the rule here.
+
 ## Contract first (REPR)
 
 The contract is the source of truth. Never hand-write API DTOs or hand-edit generated code.
@@ -10,7 +13,7 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
    - its own tag (PascalCase, equal to the operation name, for example `PlaceOrder`) and an `operationId`;
    - its own `XxxRequest` and `XxxResponse` schemas (plus `XxxItem` for list entries). Don't share request or response schemas between operations;
    - errors as `application/problem+json` with the `Problem` schema.
-2. **Backend.** `./mvnw compile` generates `XxxApi` in `be.superjoran.techstack.api` and the models in `be.superjoran.techstack.api.model` (under `target/generated-sources`). Implement it as one class per operation: `XxxEndpoint implements XxxApi`, in the owning module's `web` package. Endpoints stay thin: map API models to a command or query of the module and back.
+2. **Backend.** `./mvnw compile` generates `XxxApi` in `be.superjoran.techstack.api` and the models in `be.superjoran.techstack.api.model` (under `target/generated-sources`). Implement each operation in its own class, in the module that owns it. Endpoints stay thin: map API models to a command or query of the module and back.
 3. **Frontend.** `npm run generate` updates `src/api/schema.d.ts`. It runs automatically before dev, build and test, and the file is git-ignored. Add one function per operation in `src/api/endpoints/xxx.ts` and export it from `src/api/index.ts`.
 
 ## Backend
@@ -40,7 +43,7 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
   - Reads are eventually consistent with the writes: right after a command the read side may not show its effect yet (for example a 404 on GetProduct right after CreateProduct).
     Tests wait for it with Awaitility; the frontend retries briefly where the user would otherwise see it.
 - **Modules talk to each other only through domain events.**
-  - An event describes something that happened, in the past tense (`ProductCreated`, `OrderPlaced`, `StockChanged`). It is an immutable `record` with only ids and values, no entities.
+  - An event describes something that happened, in the past tense (`ProductCreated`, `OrderPlaced`, `StockChanged`). It carries only ids and values, no entities.
   - Events live in the module that publishes them, in `<module>.events` (`catalog.events`, `orders.events`), exposed as `@NamedInterface("events")`.
     A listener depends on the publisher, never the other way around, so the dependency direction follows the flow of the events.
   - An event carries everything its consumers need (for example `OrderPlaced` includes the product name and the total), so consumers never have to ask the publisher.
@@ -51,7 +54,7 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
   not across modules: PlaceOrder locks the `orders.product_stock` row, checks and lowers the stock, and stores the order in one transaction.
 - **Outbox pattern (Spring Modulith event publication registry).**
   - Publish with `ApplicationEventPublisher` inside the command's transaction. The registry (`public.event_publication`) stores the event in the same transaction, which makes it the transactional outbox. An event is never lost and never published for a rolled-back change.
-  - Consume with `@ApplicationModuleListener` (async, after commit, its own transaction). Listeners must be idempotent, because an event can be delivered more than once (for example on resubmission after a failure). Events can also arrive out of order. The sample shows two techniques, both as a single conditional SQL statement so that concurrent deliveries are safe as well:
+  - Listeners run asynchronously, after commit and in their own transaction. They must be idempotent, because an event can be delivered more than once (for example on resubmission after a failure). Events can also arrive out of order. The sample shows two techniques, both as a single conditional SQL statement so that concurrent deliveries are safe as well:
     - insert keyed by the event's id and do nothing when it is already there (`INSERT ... ON CONFLICT (id) DO NOTHING`): `ProductCreated` into `orders.product_stock` and `storefront.product`, `OrderPlaced` into `storefront.purchase_order`;
     - send the aggregate's version along and only apply a higher one (`UPDATE ... WHERE version < :version`): `StockChanged` into `storefront.product`.
       An event that overtook the one creating the row (a `StockChanged` before its `ProductCreated`) fails, so its publication stays incomplete and can be resubmitted.
@@ -60,7 +63,7 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
 
 ### Persistence
 
-- **OSIV is off** (`spring.jpa.open-in-view=false`). Build the result inside the transaction and return records/DTOs. Never return entities to the web layer, and never rely on lazy loading there.
+- **OSIV is off** (`spring.jpa.open-in-view=false`). Build the result inside the transaction and return records/DTOs.
 - **Schema changes go through Flyway.** Hibernate only validates (`ddl-auto: validate`).
 
 ### Errors
@@ -86,7 +89,7 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
 
 ## Database
 
-- **Schemas.** Each module has its own PostgreSQL schema (`catalog`, `orders`, `storefront`), with `@Table(schema = "...")` on every entity.
+- **Schemas.** Each module has its own PostgreSQL schema (`catalog`, `orders`, `storefront`).
   - `public` only holds infrastructure: `flyway_schema_history` and Spring Modulith's `event_publication(_archive)`.
   - No foreign keys across schemas. `DatabaseSchemaTests` enforces this, so update it when you add a module or table.
 - **Name every constraint and index explicitly.** Never let PostgreSQL generate a name. Use lowercase snake_case with the table name in it:
