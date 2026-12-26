@@ -4,7 +4,7 @@
 #   scripts/check-java.sh         check only (git pre-push hook)
 #   scripts/check-java.sh --fix   format first (Claude Code Stop hook)
 #
-# Checks the working tree, uncommitted changes included. Does nothing when backend/ and api/ are the same as on the
+# Checks the working tree, uncommitted changes included. Skips when backend/ and api/ are the same as on the
 # default branch of origin, or as in the last successful run.
 set -eu
 cd "$(dirname "$0")/.."
@@ -34,6 +34,7 @@ passed=$(git rev-parse --git-path check-java-passed)
 current=$(hashes_of_working_tree || true)
 if [ -n "$current" ]; then
   if [ "$current" = "$(hashes_of origin/HEAD || true)" ] || [ "$current" = "$(cat "$passed" 2>/dev/null || true)" ]; then
+    echo "Java checks skipped: backend/ and api/ are unchanged."
     exit 0
   fi
 fi
