@@ -24,6 +24,8 @@
         <openapi-generator.version>7.28.0</openapi-generator.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <checkstyle.version>14.5.0</checkstyle.version>
+        <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
+        <google-java-format.version>2.0.0</google-java-format.version>
         <openapi.spec>${project.basedir}/../api/openapi.yaml</openapi.spec>
     </properties>
 
@@ -202,6 +204,37 @@
                                 </resource>
                             </resources>
                         </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- Owns the layout of hand-written Java code, main and test. Fix violations with spotless:apply. -->
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless-maven-plugin.version}</version>
+                <configuration>
+                    <java>
+                        <googleJavaFormat>
+                            <version>${google-java-format.version}</version>
+                            <!-- AOSP is Google style with 4 spaces. -->
+                            <style>AOSP</style>
+                            <maxLineLength>120</maxLineLength>
+                            <!-- Layout only: no code cleanups. -->
+                            <cleanup>false</cleanup>
+                        </googleJavaFormat>
+                        <!-- The empty entry holds every other import; \# means static imports. -->
+                        <importOrder>
+                            <order>java,javax,org,com,,jakarta,be.superjoran,\#</order>
+                        </importOrder>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotless</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>

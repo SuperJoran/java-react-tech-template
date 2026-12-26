@@ -72,6 +72,13 @@ Errors are RFC 9457 `ProblemDetail`. Map domain exceptions to 400/404/409, not 5
 No comments in Java code: no Javadoc, no block comments and no line comments, in `src/main/java` and `src/test/java`.
 Make the code explain itself through names, and put design rationale in this file. Checkstyle enforces the rule.
 
+### Formatting
+
+Spotless owns the layout of all Java code in `src/main/java` and `src/test/java`: google-java-format (AOSP style, 4 spaces, 120 columns)
+plus a fixed import order. Don't format by hand: run `./mvnw spotless:apply`. `spotless:check` runs in the `validate` phase and fails
+the build on any difference. Generated sources are not checked. `.editorconfig` sets the basics (encoding, line endings, indentation)
+for every file type.
+
 ### Checkstyle
 
 Checkstyle (`backend/checkstyle.xml`) runs in Maven's `validate` phase, so `./mvnw compile`, `test` and `verify` all fail on a
