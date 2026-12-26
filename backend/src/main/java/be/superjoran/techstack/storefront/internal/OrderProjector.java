@@ -20,8 +20,14 @@ class OrderProjector {
 
     @ApplicationModuleListener
     void on(OrderPlaced event) {
-        if (orders.insertIfAbsent(event.orderId(), event.productId(), event.productName(), event.quantity(),
-                event.total(), event.placedAt()) == 0) {
+        if (orders.insertIfAbsent(
+                        event.orderId(),
+                        event.productId(),
+                        event.productName(),
+                        event.quantity(),
+                        event.total(),
+                        event.placedAt())
+                == 0) {
             log.debug("Ignored duplicate {}", event);
         }
     }

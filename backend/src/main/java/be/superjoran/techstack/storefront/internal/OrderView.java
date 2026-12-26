@@ -13,8 +13,7 @@ import jakarta.persistence.Table;
 @Table(schema = "storefront", name = "purchase_order")
 public class OrderView {
 
-    @Id
-    private UUID id;
+    @Id private UUID id;
 
     @Column(nullable = false)
     private UUID productId;
@@ -31,8 +30,7 @@ public class OrderView {
     @Column(nullable = false)
     private Instant placedAt;
 
-    protected OrderView() {
-    }
+    protected OrderView() {}
 
     OrderDetails toDetails() {
         return new OrderDetails(id, productId, productName, quantity, total, placedAt);

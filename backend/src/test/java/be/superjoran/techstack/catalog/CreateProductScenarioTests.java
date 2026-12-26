@@ -20,16 +20,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import(TestcontainersConfiguration.class)
 class CreateProductScenarioTests {
 
-    @Autowired
-    CreateProductHandler createProduct;
+    @Autowired CreateProductHandler createProduct;
 
-    @Autowired
-    ProductRepository products;
+    @Autowired ProductRepository products;
 
     @Test
     void publishesProductCreated(Scenario scenario) {
-        scenario.stimulate(() -> createProduct.handle(
-                        new CreateProductCommand("Created product", "desc", new BigDecimal("7.25"), 6)))
+        scenario.stimulate(() ->
+                        createProduct.handle(
+                                new CreateProductCommand("Created product", "desc", new BigDecimal("7.25"), 6)))
                 .andWaitForEventOfType(ProductCreated.class)
                 .matching(event -> event.name().equals("Created product"))
                 .toArriveAndVerify((event, productId) -> {
@@ -37,10 +36,12 @@ class CreateProductScenarioTests {
                     assertThat(event.description()).isEqualTo("desc");
                     assertThat(event.price()).isEqualByComparingTo("7.25");
                     assertThat(event.initialStock()).isEqualTo(6);
-                    assertThat(products.findById(productId)).get().satisfies(product -> {
-                        assertThat(product.getName()).isEqualTo("Created product");
-                        assertThat(product.getPrice()).isEqualByComparingTo("7.25");
-                    });
+                    assertThat(products.findById(productId))
+                            .get()
+                            .satisfies(product -> {
+                                assertThat(product.getName()).isEqualTo("Created product");
+                                assertThat(product.getPrice()).isEqualByComparingTo("7.25");
+                            });
                 });
     }
 }

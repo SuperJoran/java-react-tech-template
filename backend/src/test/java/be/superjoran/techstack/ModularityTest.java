@@ -33,15 +33,14 @@ class ModularityTest {
 
     @Test
     void writesDocumentation() {
-        new Documenter(modules)
-                .writeModulesAsPlantUml()
-                .writeIndividualModulesAsPlantUml()
-                .writeModuleCanvases();
+        new Documenter(modules).writeModulesAsPlantUml().writeIndividualModulesAsPlantUml().writeModuleCanvases();
     }
 
     private Stream<String> dependenciesOf(String module) {
         ApplicationModule applicationModule = modules.getModuleByName(module).orElseThrow();
-        return applicationModule.getDirectDependencies(modules).uniqueModules()
+        return applicationModule
+                .getDirectDependencies(modules)
+                .uniqueModules()
                 .map(dependency -> dependency.getIdentifier().toString());
     }
 }

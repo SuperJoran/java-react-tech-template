@@ -36,8 +36,10 @@ class SpaFallbackConfiguration implements WebMvcConfigurer {
         }
 
         static boolean isClientRoute(String path) {
-            if (path.startsWith("api/") || path.equals("api")
-                    || path.startsWith("actuator/") || path.equals("actuator")) {
+            if (path.startsWith("api/")
+                    || path.equals("api")
+                    || path.startsWith("actuator/")
+                    || path.equals("actuator")) {
                 return false;
             }
             String lastSegment = path.substring(path.lastIndexOf('/') + 1);

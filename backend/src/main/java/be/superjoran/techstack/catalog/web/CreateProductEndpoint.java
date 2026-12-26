@@ -24,15 +24,18 @@ class CreateProductEndpoint implements CreateProductApi {
 
     @Override
     public ResponseEntity<CreateProductResponse> createProduct(CreateProductRequest request) {
-        var productId = createProduct.handle(new CreateProductCommand(
-                request.getName(),
-                request.getDescription(),
-                BigDecimal.valueOf(request.getPrice()),
-                request.getStock()));
-        var location = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path(GetProductApi.PATH_GET_PRODUCT)
-                .buildAndExpand(productId)
-                .toUri();
+        var productId =
+                createProduct.handle(
+                        new CreateProductCommand(
+                                request.getName(),
+                                request.getDescription(),
+                                BigDecimal.valueOf(request.getPrice()),
+                                request.getStock()));
+        var location =
+                ServletUriComponentsBuilder.fromCurrentContextPath()
+                        .path(GetProductApi.PATH_GET_PRODUCT)
+                        .buildAndExpand(productId)
+                        .toUri();
         return ResponseEntity.created(location).body(new CreateProductResponse(productId));
     }
 }

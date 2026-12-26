@@ -19,69 +19,87 @@ class DatabaseSchemaTests {
 
     private static final List<String> CHECKED_SCHEMAS = List.of("catalog", "orders", "storefront", "public");
 
-    @Autowired
-    DataSource dataSource;
+    @Autowired DataSource dataSource;
 
     @Test
     void placesEveryTableInItsModuleSchema() {
-        var tables = JdbcClient.create(dataSource).sql("""
-                        SELECT table_schema || '.' || table_name FROM information_schema.tables
-                        WHERE table_schema NOT IN ('pg_catalog', 'information_schema')""")
-                .query(String.class)
-                .list();
+        var tables =
+                JdbcClient.create(dataSource)
+                        .sql(
+                                """
+                                SELECT table_schema || '.' || table_name FROM information_schema.tables
+                                WHERE table_schema NOT IN ('pg_catalog', 'information_schema')\
+                                """)
+                        .query(String.class)
+                        .list();
 
-        assertThat(tables).containsExactlyInAnyOrder(
-                "catalog.product",
-                "orders.product_stock",
-                "orders.purchase_order",
-                "storefront.product",
-                "storefront.purchase_order",
-                "public.flyway_schema_history",
-                "public.event_publication",
-                "public.event_publication_archive");
+        assertThat(tables)
+                .containsExactlyInAnyOrder(
+                        "catalog.product",
+                        "orders.product_stock",
+                        "orders.purchase_order",
+                        "storefront.product",
+                        "storefront.purchase_order",
+                        "public.flyway_schema_history",
+                        "public.event_publication",
+                        "public.event_publication_archive");
     }
 
     @Test
     void hasNoForeignKeysAcrossSchemas() {
-        var crossSchemaForeignKeys = JdbcClient.create(dataSource).sql("""
-                        SELECT c.conname FROM pg_constraint c
-                        JOIN pg_class source ON source.oid = c.conrelid
-                        JOIN pg_class target ON target.oid = c.confrelid
-                        WHERE c.contype = 'f' AND source.relnamespace <> target.relnamespace""")
-                .query(String.class)
-                .list();
+        var crossSchemaForeignKeys =
+                JdbcClient.create(dataSource)
+                        .sql(
+                                """
+                                SELECT c.conname FROM pg_constraint c
+                                JOIN pg_class source ON source.oid = c.conrelid
+                                JOIN pg_class target ON target.oid = c.confrelid
+                                WHERE c.contype = 'f' AND source.relnamespace <> target.relnamespace\
+                                """)
+                        .query(String.class)
+                        .list();
 
         assertThat(crossSchemaForeignKeys).isEmpty();
     }
 
     @Test
     void namesEveryConstraintByConvention() {
-        var constraints = JdbcClient.create(dataSource).sql("""
-                        SELECT n.nspname AS schema_name, t.relname AS table_name, c.conname AS name,
-                               c.contype::text AS type, r.relname AS referenced_table
-                        FROM pg_constraint c
-                        JOIN pg_class t ON t.oid = c.conrelid
-                        JOIN pg_namespace n ON n.oid = t.relnamespace
-                        LEFT JOIN pg_class r ON r.oid = c.confrelid
-                        WHERE n.nspname IN (:schemas)
-                          AND c.contype <> 'n'
-                          AND NOT (n.nspname = 'public' AND t.relname = 'flyway_schema_history')""")
-                .param("schemas", CHECKED_SCHEMAS)
-                .query((rs, row) -> new DbObject(rs.getString("schema_name"), rs.getString("table_name"),
-                        rs.getString("name"), rs.getString("type"), rs.getString("referenced_table")))
-                .list();
+        var constraints =
+                JdbcClient.create(dataSource)
+                        .sql(
+                                """
+                                SELECT n.nspname AS schema_name, t.relname AS table_name, c.conname AS name,
+                                       c.contype::text AS type, r.relname AS referenced_table
+                                FROM pg_constraint c
+                                JOIN pg_class t ON t.oid = c.conrelid
+                                JOIN pg_namespace n ON n.oid = t.relnamespace
+                                LEFT JOIN pg_class r ON r.oid = c.confrelid
+                                WHERE n.nspname IN (:schemas)
+                                  AND c.contype <> 'n'
+                                  AND NOT (n.nspname = 'public' AND t.relname = 'flyway_schema_history')\
+                                """)
+                        .param("schemas", CHECKED_SCHEMAS)
+                        .query((rs, row) ->
+                                new DbObject(
+                                        rs.getString("schema_name"),
+                                        rs.getString("table_name"),
+                                        rs.getString("name"),
+                                        rs.getString("type"),
+                                        rs.getString("referenced_table")))
+                        .list();
 
         assertThat(constraints).as("constraints found").isNotEmpty();
         List<String> violations = new ArrayList<>();
         for (DbObject constraint : constraints) {
             String table = constraint.table();
-            String expected = switch (constraint.type()) {
-                case "p" -> "pk_" + table;
-                case "f" -> "fk_" + table + "_" + constraint.referencedTable();
-                case "u" -> "uq_" + table + "_[a-z0-9_]+";
-                case "c" -> "ck_" + table + "_[a-z0-9_]+";
-                default -> null;
-            };
+            String expected =
+                    switch (constraint.type()) {
+                        case "p" -> "pk_" + table;
+                        case "f" -> "fk_" + table + "_" + constraint.referencedTable();
+                        case "u" -> "uq_" + table + "_[a-z0-9_]+";
+                        case "c" -> "ck_" + table + "_[a-z0-9_]+";
+                        default -> null;
+                    };
             if (expected == null || !constraint.name().matches(expected)) {
                 violations.add(constraint.describe(expected == null ? "a supported constraint type" : expected));
             }
@@ -91,30 +109,40 @@ class DatabaseSchemaTests {
 
     @Test
     void namesEveryIndexByConvention() {
-        var indexes = JdbcClient.create(dataSource).sql("""
-                        SELECT i.schemaname AS schema_name, i.tablename AS table_name, i.indexname AS name,
-                               CASE WHEN c.oid IS NULL THEN 'i' ELSE c.contype::text END AS type
-                        FROM pg_indexes i
-                        LEFT JOIN pg_constraint c
-                          ON c.conname = i.indexname
-                         AND c.connamespace = (SELECT oid FROM pg_namespace WHERE nspname = i.schemaname)
-                         AND c.contype IN ('p', 'u', 'x')
-                        WHERE i.schemaname IN (:schemas)
-                          AND NOT (i.schemaname = 'public' AND i.tablename = 'flyway_schema_history')""")
-                .param("schemas", CHECKED_SCHEMAS)
-                .query((rs, row) -> new DbObject(rs.getString("schema_name"), rs.getString("table_name"),
-                        rs.getString("name"), rs.getString("type"), null))
-                .list();
+        var indexes =
+                JdbcClient.create(dataSource)
+                        .sql(
+                                """
+                                SELECT i.schemaname AS schema_name, i.tablename AS table_name, i.indexname AS name,
+                                       CASE WHEN c.oid IS NULL THEN 'i' ELSE c.contype::text END AS type
+                                FROM pg_indexes i
+                                LEFT JOIN pg_constraint c
+                                  ON c.conname = i.indexname
+                                 AND c.connamespace = (SELECT oid FROM pg_namespace WHERE nspname = i.schemaname)
+                                 AND c.contype IN ('p', 'u', 'x')
+                                WHERE i.schemaname IN (:schemas)
+                                  AND NOT (i.schemaname = 'public' AND i.tablename = 'flyway_schema_history')\
+                                """)
+                        .param("schemas", CHECKED_SCHEMAS)
+                        .query((rs, row) ->
+                                new DbObject(
+                                        rs.getString("schema_name"),
+                                        rs.getString("table_name"),
+                                        rs.getString("name"),
+                                        rs.getString("type"),
+                                        null))
+                        .list();
 
         assertThat(indexes).as("indexes found").isNotEmpty();
         List<String> violations = new ArrayList<>();
         for (DbObject index : indexes) {
             String table = index.table();
-            String expected = switch (index.type()) {
-                case "p" -> "pk_" + table;
-                case "u" -> "uq_" + table + "_[a-z0-9_]+";
-                default -> "ix_" + table + "_[a-z0-9_]+";
-            };
+            String expected =
+                    switch (index.type()) {
+                        case "p" -> "pk_" + table;
+                        case "u" -> "uq_" + table + "_[a-z0-9_]+";
+                        default -> "ix_" + table + "_[a-z0-9_]+";
+                    };
             if (!index.name().matches(expected)) {
                 violations.add(index.describe(expected));
             }

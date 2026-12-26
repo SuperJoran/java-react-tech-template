@@ -16,22 +16,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import(TestcontainersConfiguration.class)
 class WebInfrastructureTests {
 
-    @Autowired
-    MockMvcTester mvc;
+    @Autowired MockMvcTester mvc;
 
     @Test
     void servesSharedOpenApiSpec() {
         assertThat(mvc.get().uri("/openapi.yaml"))
                 .hasStatusOk()
                 .hasContentTypeCompatibleWith("application/yaml")
-                .bodyText().contains("openapi: 3.0.3");
+                .bodyText()
+                .contains("openapi: 3.0.3");
     }
 
     @Test
     void forwardsRootToIndex() {
-        assertThat(mvc.get().uri("/"))
-                .hasStatusOk()
-                .hasForwardedUrl("index.html");
+        assertThat(mvc.get().uri("/")).hasStatusOk().hasForwardedUrl("index.html");
     }
 
     @Test
@@ -39,7 +37,8 @@ class WebInfrastructureTests {
         assertThat(mvc.get().uri("/orders/history"))
                 .hasStatusOk()
                 .hasContentTypeCompatibleWith(MediaType.TEXT_HTML)
-                .bodyText().contains("spa-test-index");
+                .bodyText()
+                .contains("spa-test-index");
     }
 
     @Test
@@ -57,14 +56,14 @@ class WebInfrastructureTests {
     void exposesHealth() {
         assertThat(mvc.get().uri("/actuator/health"))
                 .hasStatusOk()
-                .bodyJson().extractingPath("$.status").isEqualTo("UP");
+                .bodyJson()
+                .extractingPath("$.status")
+                .isEqualTo("UP");
     }
 
     @Test
     void servesSwaggerUi() {
         assertThat(mvc.get().uri("/swagger-ui/index.html")).hasStatusOk();
-        assertThat(mvc.get().uri("/v3/api-docs/swagger-config"))
-                .hasStatusOk()
-                .bodyText().contains("/openapi.yaml");
+        assertThat(mvc.get().uri("/v3/api-docs/swagger-config")).hasStatusOk().bodyText().contains("/openapi.yaml");
     }
 }

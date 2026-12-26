@@ -22,11 +22,12 @@ class GetProductEndpoint implements GetProductApi {
     @Override
     public ResponseEntity<GetProductResponse> getProduct(UUID productId) {
         var product = products.getProduct(productId);
-        return ResponseEntity.ok(new GetProductResponse(
-                product.id(),
-                product.name(),
-                Objects.requireNonNullElse(product.description(), ""),
-                product.price().doubleValue(),
-                product.stock()));
+        return ResponseEntity.ok(
+                new GetProductResponse(
+                        product.id(),
+                        product.name(),
+                        Objects.requireNonNullElse(product.description(), ""),
+                        product.price().doubleValue(),
+                        product.stock()));
     }
 }

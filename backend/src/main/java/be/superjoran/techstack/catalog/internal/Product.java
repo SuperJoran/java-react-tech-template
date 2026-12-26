@@ -13,8 +13,7 @@ import jakarta.persistence.Version;
 @Table(schema = "catalog", name = "product")
 public class Product {
 
-    @Id
-    private UUID id;
+    @Id private UUID id;
 
     @Column(nullable = false, length = 100)
     private String name;
@@ -25,11 +24,9 @@ public class Product {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
-    @Version
-    private Long version;
+    @Version private Long version;
 
-    protected Product() {
-    }
+    protected Product() {}
 
     public Product(UUID id, String name, String description, BigDecimal price) {
         this.id = id;

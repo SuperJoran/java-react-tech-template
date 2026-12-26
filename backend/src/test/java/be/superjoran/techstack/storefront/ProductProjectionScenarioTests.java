@@ -25,14 +25,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import(TestcontainersConfiguration.class)
 class ProductProjectionScenarioTests {
 
-    @Autowired
-    ProductViewRepository products;
+    @Autowired ProductViewRepository products;
 
-    @Autowired
-    ProductQueries queries;
+    @Autowired ProductQueries queries;
 
-    @Autowired
-    DataSource dataSource;
+    @Autowired DataSource dataSource;
 
     @Test
     void addsProductWithInitialStockOnProductCreated(Scenario scenario) {
@@ -42,12 +39,13 @@ class ProductProjectionScenarioTests {
                 .andWaitForStateChange(() -> products.findById(productId))
                 .andVerify(product -> {
                     assertThat(product).get().returns(0L, ProductView::getVersion);
-                    assertThat(queries.getProduct(productId)).satisfies(details -> {
-                        assertThat(details.name()).isEqualTo("Projected product");
-                        assertThat(details.description()).isEqualTo("desc");
-                        assertThat(details.price()).isEqualByComparingTo("12.50");
-                        assertThat(details.stock()).isEqualTo(8);
-                    });
+                    assertThat(queries.getProduct(productId))
+                            .satisfies(details -> {
+                                assertThat(details.name()).isEqualTo("Projected product");
+                                assertThat(details.description()).isEqualTo("desc");
+                                assertThat(details.price()).isEqualByComparingTo("12.50");
+                                assertThat(details.stock()).isEqualTo(8);
+                            });
                 });
     }
 
@@ -65,18 +63,22 @@ class ProductProjectionScenarioTests {
 
         scenario.publish(new StockChanged(productId, 7, 1))
                 .andWaitForStateChange(() -> publications.pendingMentioning(productId), pending -> pending == 0)
-                .andVerify(pending -> assertThat(products.findById(productId)).get()
-                        .returns(4, ProductView::getStock)
-                        .returns(2L, ProductView::getVersion));
+                .andVerify(pending ->
+                        assertThat(products.findById(productId))
+                                .get()
+                                .returns(4, ProductView::getStock)
+                                .returns(2L, ProductView::getVersion));
 
         scenario.publish(new StockChanged(productId, 4, 2))
                 .andWaitForStateChange(() -> publications.pendingMentioning(productId), pending -> pending == 0)
                 .andVerify(pending -> assertThat(stockOf(productId)).isEqualTo(4));
         scenario.publish(new ProductCreated(productId, "Versioned product", null, new BigDecimal("3.00"), 10))
                 .andWaitForStateChange(() -> publications.pendingMentioning(productId), pending -> pending == 0)
-                .andVerify(pending -> assertThat(products.findById(productId)).get()
-                        .returns(4, ProductView::getStock)
-                        .returns(2L, ProductView::getVersion));
+                .andVerify(pending ->
+                        assertThat(products.findById(productId))
+                                .get()
+                                .returns(4, ProductView::getStock)
+                                .returns(2L, ProductView::getVersion));
     }
 
     private int stockOf(UUID productId) {

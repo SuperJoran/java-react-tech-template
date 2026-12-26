@@ -18,8 +18,8 @@ public class PlaceOrderHandler {
     private final ApplicationEventPublisher events;
     private final Clock clock = Clock.systemUTC();
 
-    PlaceOrderHandler(PurchaseOrderRepository orders, ProductStockRepository products,
-            ApplicationEventPublisher events) {
+    PlaceOrderHandler(
+            PurchaseOrderRepository orders, ProductStockRepository products, ApplicationEventPublisher events) {
         this.orders = orders;
         this.products = products;
         this.events = events;
@@ -27,14 +27,27 @@ public class PlaceOrderHandler {
 
     @Transactional
     public PlacedOrder handle(PlaceOrderCommand command) {
-        var product = products.findByIdForUpdate(command.productId())
-                .orElseThrow(() -> new UnknownProductException(command.productId()));
+        var product =
+                products.findByIdForUpdate(command.productId())
+                        .orElseThrow(() -> new UnknownProductException(command.productId()));
         product.decreaseStock(command.quantity());
-        var order = orders.save(new PurchaseOrder(
-                product.getId(), product.getName(), command.quantity(), product.getPrice(), Instant.now(clock)));
+        var order =
+                orders.save(
+                        new PurchaseOrder(
+                                product.getId(),
+                                product.getName(),
+                                command.quantity(),
+                                product.getPrice(),
+                                Instant.now(clock)));
         products.flush();
-        events.publishEvent(new OrderPlaced(order.getId(), order.getProductId(), order.getProductName(),
-                order.getQuantity(), order.getTotal(), order.getPlacedAt()));
+        events.publishEvent(
+                new OrderPlaced(
+                        order.getId(),
+                        order.getProductId(),
+                        order.getProductName(),
+                        order.getQuantity(),
+                        order.getTotal(),
+                        order.getPlacedAt()));
         events.publishEvent(new StockChanged(product.getId(), product.getStock(), product.getVersion()));
         return new PlacedOrder(order.getId(), order.getTotal());
     }

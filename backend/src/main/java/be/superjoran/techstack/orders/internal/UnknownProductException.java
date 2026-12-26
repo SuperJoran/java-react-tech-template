@@ -13,8 +13,9 @@ public class UnknownProductException extends ErrorResponseException {
     }
 
     private static ProblemDetail problem(UUID productId) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND, "Product %s does not exist".formatted(productId));
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(
+                        HttpStatus.NOT_FOUND, "Product %s does not exist".formatted(productId));
         problem.setTitle("Product not found");
         return problem;
     }

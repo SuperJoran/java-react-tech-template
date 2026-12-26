@@ -20,6 +20,7 @@ Docker must be running: local dev, the full stack and the backend tests all need
 
 ```bash
 # backend (from backend/)
+./mvnw spotless:apply               # format the Java code; run it before you finish a change
 ./mvnw verify                       # build + all tests (Testcontainers Postgres)
 ./mvnw test -Dtest=EndpointTests    # one test class
 ./mvnw spring-boot:run              # :8080, profile local, starts Postgres from ../compose.yaml

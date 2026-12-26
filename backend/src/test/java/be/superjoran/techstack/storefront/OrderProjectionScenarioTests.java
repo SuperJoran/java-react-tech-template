@@ -24,30 +24,35 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import(TestcontainersConfiguration.class)
 class OrderProjectionScenarioTests {
 
-    @Autowired
-    OrderQueries queries;
+    @Autowired OrderQueries queries;
 
-    @Autowired
-    DataSource dataSource;
+    @Autowired DataSource dataSource;
 
     @Test
     void addsOrderOnceOnOrderPlaced(Scenario scenario) {
         var placedAt = Instant.parse("2026-01-15T10:15:30.123456Z");
-        var event = new OrderPlaced(UUID.randomUUID(), UUID.randomUUID(), "Projected product", 3,
-                new BigDecimal("37.50"), placedAt);
+        var event =
+                new OrderPlaced(
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        "Projected product",
+                        3,
+                        new BigDecimal("37.50"),
+                        placedAt);
 
         scenario.publish(event)
                 .andWaitForStateChange(() -> ordersWithId(event.orderId()), count -> count > 0)
-                .andVerify(count -> assertThat(queries.listOrders())
-                        .filteredOn(order -> order.id().equals(event.orderId()))
-                        .singleElement()
-                        .satisfies(order -> {
-                            assertThat(order.productId()).isEqualTo(event.productId());
-                            assertThat(order.productName()).isEqualTo("Projected product");
-                            assertThat(order.quantity()).isEqualTo(3);
-                            assertThat(order.total()).isEqualByComparingTo("37.50");
-                            assertThat(order.placedAt()).isEqualTo(placedAt);
-                        }));
+                .andVerify(count ->
+                        assertThat(queries.listOrders())
+                                .filteredOn(order -> order.id().equals(event.orderId()))
+                                .singleElement()
+                                .satisfies(order -> {
+                                    assertThat(order.productId()).isEqualTo(event.productId());
+                                    assertThat(order.productName()).isEqualTo("Projected product");
+                                    assertThat(order.quantity()).isEqualTo(3);
+                                    assertThat(order.total()).isEqualByComparingTo("37.50");
+                                    assertThat(order.placedAt()).isEqualTo(placedAt);
+                                }));
 
         var publications = new EventPublications(dataSource);
         scenario.publish(event)

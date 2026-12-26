@@ -21,7 +21,6 @@ class PlaceOrderEndpoint implements PlaceOrderApi {
     @Override
     public ResponseEntity<PlaceOrderResponse> placeOrder(PlaceOrderRequest request) {
         var order = placeOrder.handle(new PlaceOrderCommand(request.getProductId(), request.getQuantity()));
-        return ResponseEntity.status(201)
-                .body(new PlaceOrderResponse(order.orderId(), order.total().doubleValue()));
+        return ResponseEntity.status(201).body(new PlaceOrderResponse(order.orderId(), order.total().doubleValue()));
     }
 }

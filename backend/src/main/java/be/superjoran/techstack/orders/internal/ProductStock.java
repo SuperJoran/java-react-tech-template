@@ -13,8 +13,7 @@ import jakarta.persistence.Version;
 @Table(schema = "orders", name = "product_stock")
 public class ProductStock {
 
-    @Id
-    private UUID id;
+    @Id private UUID id;
 
     @Column(nullable = false, length = 100)
     private String name;
@@ -25,11 +24,9 @@ public class ProductStock {
     @Column(nullable = false)
     private int stock;
 
-    @Version
-    private long version;
+    @Version private long version;
 
-    protected ProductStock() {
-    }
+    protected ProductStock() {}
 
     boolean hasStock(int quantity) {
         return stock >= quantity;

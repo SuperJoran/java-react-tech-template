@@ -24,18 +24,21 @@ import static org.awaitility.Awaitility.await;
 @Import(TestcontainersConfiguration.class)
 class EndpointTests {
 
-    @Autowired
-    MockMvcTester mvc;
+    @Autowired MockMvcTester mvc;
 
     @Test
     void listsProducts() {
         var id = createProduct("Monitor arm", 45.0, 2);
 
-        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(mvc.get().uri("/api/products"))
-                .hasStatusOk()
-                .hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON)
-                .bodyJson()
-                .extractingPath("$.products[*].id").asArray().contains(id));
+        await().atMost(TIMEOUT)
+                .untilAsserted(() ->
+                        assertThat(mvc.get().uri("/api/products"))
+                                .hasStatusOk()
+                                .hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON)
+                                .bodyJson()
+                                .extractingPath("$.products[*].id")
+                                .asArray()
+                                .contains(id));
     }
 
     @Test
@@ -65,26 +68,34 @@ class EndpointTests {
 
     @Test
     void createsProduct() {
-        var result = mvc.post().uri("/api/products")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"name":"Webcam","description":"1080p","price":59.0,"stock":3}""")
-                .exchange();
+        var result =
+                mvc.post()
+                        .uri("/api/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                """
+                                {"name":"Webcam","description":"1080p","price":59.0,"stock":3}\
+                                """)
+                        .exchange();
 
-        assertThat(result).hasStatus(HttpStatus.CREATED)
-                .bodyJson().extractingPath("$.id").isNotNull();
-        String id = JsonPath.read(new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8), "$.id");
+        assertThat(result).hasStatus(HttpStatus.CREATED).bodyJson().extractingPath("$.id").isNotNull();
+        String id =
+                JsonPath.read(new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8), "$.id");
         assertThat(result.getResponse().getHeader("Location")).endsWith("/api/products/" + id);
         assertThat(getProductOnceVisible(id)).hasStatusOk();
     }
 
     @Test
     void rejectsInvalidProduct() {
-        var result = mvc.post().uri("/api/products")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"name":"","price":-1,"stock":1}""")
-                .exchange();
+        var result =
+                mvc.post()
+                        .uri("/api/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                """
+                                {"name":"","price":-1,"stock":1}\
+                                """)
+                        .exchange();
 
         assertProblem(result, HttpStatus.BAD_REQUEST);
     }
@@ -95,23 +106,30 @@ class EndpointTests {
 
         var result = placeOrderOnceOrderable(productId, 2);
 
-        assertThat(result).hasStatus(HttpStatus.CREATED)
+        assertThat(result)
+                .hasStatus(HttpStatus.CREATED)
                 .bodyJson()
                 .satisfies(json -> {
                     json.assertThat().extractingPath("$.id").isNotNull();
                     json.assertThat().extractingPath("$.total").isEqualTo(601.0);
                 });
-        String orderId = JsonPath.read(
-                new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8), "$.id");
-        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(mvc.get().uri("/api/orders"))
-                .hasStatusOk()
-                .bodyJson()
-                .satisfies(json -> {
-                    json.assertThat().extractingPath("$.orders[?(@.id == '%s')].productId".formatted(orderId))
-                            .asArray().containsExactly(productId);
-                    json.assertThat().extractingPath("$.orders[?(@.id == '%s')].productName".formatted(orderId))
-                            .asArray().containsExactly("Standing desk");
-                }));
+        String orderId =
+                JsonPath.read(new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8), "$.id");
+        await().atMost(TIMEOUT)
+                .untilAsserted(() ->
+                        assertThat(mvc.get().uri("/api/orders"))
+                                .hasStatusOk()
+                                .bodyJson()
+                                .satisfies(json -> {
+                                    json.assertThat()
+                                            .extractingPath("$.orders[?(@.id == '%s')].productId".formatted(orderId))
+                                            .asArray()
+                                            .containsExactly(productId);
+                                    json.assertThat()
+                                            .extractingPath("$.orders[?(@.id == '%s')].productName".formatted(orderId))
+                                            .asArray()
+                                            .containsExactly("Standing desk");
+                                }));
     }
 
     @Test
@@ -120,8 +138,12 @@ class EndpointTests {
 
         assertThat(placeOrderOnceOrderable(productId, 4)).hasStatus(HttpStatus.CREATED);
 
-        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(mvc.get().uri("/api/products/{id}", productId))
-                .bodyJson().extractingPath("$.stock").isEqualTo(2));
+        await().atMost(TIMEOUT)
+                .untilAsserted(() ->
+                        assertThat(mvc.get().uri("/api/products/{id}", productId))
+                                .bodyJson()
+                                .extractingPath("$.stock")
+                                .isEqualTo(2));
     }
 
     @Test
@@ -148,10 +170,8 @@ class EndpointTests {
 
     @Test
     void rejectsMalformedOrderBody() {
-        var result = mvc.post().uri("/api/orders")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{not json")
-                .exchange();
+        var result =
+                mvc.post().uri("/api/orders").contentType(MediaType.APPLICATION_JSON).content("{not json").exchange();
 
         assertProblem(result, HttpStatus.BAD_REQUEST);
     }
@@ -160,37 +180,51 @@ class EndpointTests {
     void listsOrders() {
         assertThat(mvc.get().uri("/api/orders"))
                 .hasStatusOk()
-                .bodyJson().extractingPath("$.orders").asArray().isNotNull();
+                .bodyJson()
+                .extractingPath("$.orders")
+                .asArray()
+                .isNotNull();
     }
 
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
 
     private MvcTestResult placeOrderOnceOrderable(String productId, int quantity) {
         return await().atMost(TIMEOUT)
-                .until(() -> placeOrder(productId, quantity),
+                .until(
+                        () -> placeOrder(productId, quantity),
                         result -> result.getResponse().getStatus() != HttpStatus.NOT_FOUND.value());
     }
 
     private MvcTestResult getProductOnceVisible(String productId) {
         return await().atMost(TIMEOUT)
-                .until(() -> mvc.get().uri("/api/products/{id}", productId).exchange(),
+                .until(
+                        () -> mvc.get().uri("/api/products/{id}", productId).exchange(),
                         result -> result.getResponse().getStatus() != HttpStatus.NOT_FOUND.value());
     }
 
     private MvcTestResult placeOrder(String productId, int quantity) {
-        return mvc.post().uri("/api/orders")
+        return mvc.post()
+                .uri("/api/orders")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"productId":"%s","quantity":%d}""".formatted(productId, quantity))
+                .content(
+                        """
+                        {"productId":"%s","quantity":%d}\
+                        """
+                                .formatted(productId, quantity))
                 .exchange();
     }
 
     private String createProduct(String name, double price, int stock) {
-        var result = mvc.post().uri("/api/products")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"name":"%s","price":%s,"stock":%d}""".formatted(name, price, stock))
-                .exchange();
+        var result =
+                mvc.post()
+                        .uri("/api/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                """
+                                {"name":"%s","price":%s,"stock":%d}\
+                                """
+                                        .formatted(name, price, stock))
+                        .exchange();
         assertThat(result).hasStatus(HttpStatus.CREATED);
         return JsonPath.read(new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8), "$.id");
     }

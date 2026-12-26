@@ -13,8 +13,10 @@ public class InsufficientStockException extends ErrorResponseException {
     }
 
     private static ProblemDetail problem(UUID productId, int requested, int available) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
-                "Requested %d of product %s but only %d in stock".formatted(requested, productId, available));
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(
+                        HttpStatus.CONFLICT,
+                        "Requested %d of product %s but only %d in stock".formatted(requested, productId, available));
         problem.setTitle("Insufficient stock");
         return problem;
     }
