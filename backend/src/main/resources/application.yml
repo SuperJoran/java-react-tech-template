@@ -1,11 +1,8 @@
 spring:
   application:
     name: java-tech-stack
-  # Local dev defaults (matching ../compose.yaml); override with SPRING_DATASOURCE_URL/USERNAME/PASSWORD.
-  datasource:
-    url: jdbc:postgresql://localhost:5432/techstack
-    username: techstack
-    password: techstack
+  # No datasource defaults: set SPRING_DATASOURCE_URL/USERNAME/PASSWORD in every environment. Local development gets the
+  # connection from Docker Compose (application-local.yml), the tests from Testcontainers.
   # Flyway owns the schema; Hibernate only validates it. Every module has its own PostgreSQL schema; all
   # migrations sit flat in db/migration with one zero-padded sequential version list (V001__..., V002__...) and
   # create their schema themselves. public holds the non-functional infrastructure tables: flyway_schema_history
