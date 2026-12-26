@@ -114,4 +114,4 @@ storefront ──► orders ──► catalog
 - Each REPR endpoint calls exactly one command handler or one query method.
 
 `ModularityTest` verifies the module structure and the dependency direction, and writes documentation to
-`target/spring-modulith-docs`.
+`target/spring-modulith-docs`. `ArchitectureTest` checks the rules inside a module with ArchUnit; it needs no Docker.
