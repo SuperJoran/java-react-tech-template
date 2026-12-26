@@ -97,6 +97,11 @@ generated sources are not checked. Fix the code instead of weakening a rule. Bes
 - **Calls:** `System.out` and `System.err`; `printStackTrace`; `Thread.sleep`; `Instant.now()` without a `Clock` (use `Instant.now(clock)`, or a fixed `Instant` in tests).
 - **Switching off guardrails:** `@SuppressWarnings` and `@Disabled`.
 - **Statements:** `if`, `else` and loops without braces; more than one statement per line.
+- **Complexity and size:** cyclomatic complexity above 10; NPath complexity above 200; methods over 40 lines; files over 300 lines;
+  lines over 120 characters (Spotless does not wrap long strings and text blocks); more than 7 parameters; an `if` nested more than one level deep; nested `try` blocks.
+- **Naming:** names that break the standard Java conventions. Constants are `UPPER_SNAKE_CASE`, loggers included (`LOG`).
+- **Encapsulation and injection:** `public` and `protected` fields, except `static final` constants (package-private is allowed);
+  `@Autowired` in `src/main/java` (use constructor injection; tests may use it).
 
 ### Tests
 

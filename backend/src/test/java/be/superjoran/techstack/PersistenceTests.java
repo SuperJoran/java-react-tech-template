@@ -88,7 +88,8 @@ class PersistenceTests {
                     assertThat(
                                     jdbc.sql(
                                                     """
-                                                    SELECT o.stock || '/' || o.version || ' ' || s.stock || '/' || s.version
+                                                    SELECT o.stock || '/' || o.version
+                                                           || ' ' || s.stock || '/' || s.version
                                                     FROM orders.product_stock o JOIN storefront.product s ON s.id = o.id
                                                     WHERE o.id = :id\
                                                     """)

@@ -61,7 +61,8 @@ class DemoDataTests {
                                     WHERE c.id::text IN (:ids)
                                       AND (o.id IS NULL OR s.id IS NULL
                                            OR (o.name, o.price) IS DISTINCT FROM (c.name, c.price)
-                                           OR (s.name, s.description, s.price) IS DISTINCT FROM (c.name, c.description, c.price)
+                                           OR (s.name, s.description, s.price)
+                                              IS DISTINCT FROM (c.name, c.description, c.price)
                                            OR (s.stock, s.version) IS DISTINCT FROM (o.stock, o.version))\
                                     """)
                             .param("ids", DEMO_PRODUCT_IDS)
@@ -77,16 +78,18 @@ class DemoDataTests {
             var orders =
                     jdbc.sql(
                                     """
-                                    SELECT id || ' ' || product_id || ' ' || product_name || ' ' || quantity || ' ' || total
-                                           || ' ' || placed_at FROM orders.purchase_order ORDER BY id\
+                                    SELECT id || ' ' || product_id || ' ' || product_name || ' ' || quantity
+                                           || ' ' || total || ' ' || placed_at
+                                    FROM orders.purchase_order ORDER BY id\
                                     """)
                             .query(String.class)
                             .list();
             var storefrontOrders =
                     jdbc.sql(
                                     """
-                                    SELECT id || ' ' || product_id || ' ' || product_name || ' ' || quantity || ' ' || total
-                                           || ' ' || placed_at FROM storefront.purchase_order ORDER BY id\
+                                    SELECT id || ' ' || product_id || ' ' || product_name || ' ' || quantity
+                                           || ' ' || total || ' ' || placed_at
+                                    FROM storefront.purchase_order ORDER BY id\
                                     """)
                             .query(String.class)
                             .list();
