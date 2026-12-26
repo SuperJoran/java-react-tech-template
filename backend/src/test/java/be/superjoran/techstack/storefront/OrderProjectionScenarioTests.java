@@ -2,7 +2,6 @@ package be.superjoran.techstack.storefront;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import javax.sql.DataSource;
@@ -33,7 +32,7 @@ class OrderProjectionScenarioTests {
 
     @Test
     void addsOrderOnceOnOrderPlaced(Scenario scenario) {
-        var placedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        var placedAt = Instant.parse("2026-01-15T10:15:30.123456Z");
         var event = new OrderPlaced(UUID.randomUUID(), UUID.randomUUID(), "Projected product", 3,
                 new BigDecimal("37.50"), placedAt);
 

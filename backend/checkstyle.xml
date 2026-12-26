@@ -5,9 +5,97 @@
 <module name="Checker">
     <property name="severity" value="error"/>
     <module name="TreeWalker">
+        <!-- Comments -->
         <module name="TodoComment">
             <property name="format" value="(?s).*"/>
             <message key="todo.match" value="Comments are not allowed in Java code."/>
         </module>
+
+        <!-- Imports -->
+        <module name="UnusedImports"/>
+        <module name="RedundantImport"/>
+        <module name="AvoidStarImport"/>
+        <module name="IllegalImport">
+            <property name="illegalPkgs" value=""/>
+            <property name="illegalClasses" value="java.util.Date, java.util.Calendar"/>
+            <message key="import.illegal" value="Do not import {0}. Use java.time instead."/>
+        </module>
+        <module name="IllegalImport">
+            <property name="illegalPkgs" value="java.util.logging"/>
+            <message key="import.illegal" value="Do not import {0}. Use SLF4J (org.slf4j) instead."/>
+        </module>
+        <module name="IllegalImport">
+            <property name="illegalPkgs" value="lombok"/>
+            <message key="import.illegal" value="Do not import {0}. Lombok is not used: write a record or plain Java."/>
+        </module>
+        <module name="IllegalImport">
+            <property name="regexp" value="true"/>
+            <property name="illegalPkgs" value="org\.junit(?!\.jupiter\.)"/>
+            <message key="import.illegal" value="Do not import {0}. Use JUnit Jupiter (org.junit.jupiter) instead."/>
+        </module>
+        <module name="IllegalImport">
+            <property name="illegalPkgs" value="org.junit.jupiter.api.Assertions"/>
+            <property name="illegalClasses" value="org.junit.jupiter.api.Assertions"/>
+            <message key="import.illegal" value="Do not import {0}. Use AssertJ (org.assertj.core.api.Assertions) instead."/>
+        </module>
+
+        <!-- Exceptions -->
+        <module name="IllegalCatch"/>
+        <module name="IllegalThrows"/>
+        <module name="EmptyCatchBlock">
+            <!-- (?!) never matches, so a comment does not excuse an empty block. -->
+            <property name="commentFormat" value="(?!)"/>
+        </module>
+
+        <!-- Likely bugs -->
+        <module name="StringLiteralEquality"/>
+        <module name="EqualsHashCode"/>
+        <module name="MissingSwitchDefault"/>
+        <module name="FallThrough">
+            <!-- (?!) never matches, so a comment does not excuse a fall-through. -->
+            <property name="reliefPattern" value="(?!)"/>
+        </module>
+        <module name="InnerAssignment"/>
+        <module name="ModifiedControlVariable"/>
+
+        <!-- Forbidden calls: also matched when fully qualified, statically imported or used as a method reference. -->
+        <module name="MatchXpath">
+            <property name="query" value="//DOT[*[2][@text='out' or @text='err']]
+                [*[1][self::IDENT[@text='System'] or self::DOT[*[2][@text='System']]]]"/>
+            <message key="matchxpath.match" value="Do not use System.out or System.err. Use an SLF4J logger instead."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="query" value="//METHOD_CALL[IDENT[@text='printStackTrace'] or DOT/IDENT[last()][@text='printStackTrace']]
+                | //METHOD_REF[IDENT[last()][@text='printStackTrace']]"/>
+            <message key="matchxpath.match" value="Do not call printStackTrace. Log the exception with an SLF4J logger or rethrow it."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="query" value="(//DOT | //METHOD_REF)[*[2][@text='sleep']]
+                [*[1][self::IDENT[@text='Thread'] or self::DOT[*[2][@text='Thread']]]]"/>
+            <message key="matchxpath.match" value="Do not use Thread.sleep. Wait for a condition instead, in tests with Awaitility or Scenario."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="query" value="//METHOD_CALL[ELIST[not(*)]]/DOT[*[2][@text='now']]
+                [*[1][self::IDENT[@text='Instant'] or self::DOT[*[2][@text='Instant']]]]
+                | //METHOD_REF[*[2][@text='now']]
+                [*[1][self::IDENT[@text='Instant'] or self::DOT[*[2][@text='Instant']]]]
+                | //METHOD_CALL[ELIST[not(*)]][IDENT[@text='now']]
+                [//STATIC_IMPORT/DOT[*[2][@text='now']]/DOT[*[2][@text='Instant']]]"/>
+            <message key="matchxpath.match" value="Do not read the system time directly. Pass a Clock: Instant.now(clock). In tests, use a fixed Instant."/>
+        </module>
+
+        <!-- No switching off guardrails -->
+        <module name="MatchXpath">
+            <property name="query" value="//ANNOTATION[IDENT[@text='SuppressWarnings'] or DOT/IDENT[last()][@text='SuppressWarnings']]"/>
+            <message key="matchxpath.match" value="@SuppressWarnings is not allowed. Fix the cause of the warning."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="query" value="//ANNOTATION[IDENT[@text='Disabled'] or DOT/IDENT[last()][@text='Disabled']]"/>
+            <message key="matchxpath.match" value="@Disabled is not allowed. Fix the test, or delete it when it is obsolete."/>
+        </module>
+
+        <!-- Statements -->
+        <module name="NeedBraces"/>
+        <module name="OneStatementPerLine"/>
     </module>
 </module>

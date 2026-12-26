@@ -70,8 +70,23 @@ Errors are RFC 9457 `ProblemDetail`. Map domain exceptions to 400/404/409, not 5
 ### Comments
 
 No comments in Java code: no Javadoc, no block comments and no line comments, in `src/main/java` and `src/test/java`.
-Make the code explain itself through names, and put design rationale in this file. Checkstyle (`backend/checkstyle.xml`)
-enforces the rule in `./mvnw verify`. Generated sources are not checked.
+Make the code explain itself through names, and put design rationale in this file. Checkstyle enforces the rule.
+
+### Checkstyle
+
+Checkstyle (`backend/checkstyle.xml`) runs in Maven's `validate` phase, so `./mvnw compile`, `test` and `verify` all fail on a
+violation before anything is compiled. `./mvnw validate` runs only the checks. It covers `src/main/java` and `src/test/java`;
+generated sources are not checked. Fix the code instead of weakening a rule. Besides comments, it forbids:
+
+- **Imports:** unused, redundant and star imports; `java.util.Date` and `Calendar` (use `java.time`); `java.util.logging` (use SLF4J);
+  Lombok; JUnit 4 (use JUnit Jupiter); Jupiter's `Assertions` (use AssertJ).
+- **Exceptions:** catching `Exception`, `RuntimeException`, `Error` or `Throwable`; declaring `throws` for the last three; empty `catch` blocks.
+- **Likely bugs:** comparing strings with `==`; `equals` without `hashCode` or the reverse; a `switch` statement without `default`
+  (not needed for switch expressions and pattern switches, where the compiler checks exhaustiveness); fall-through; assignments inside expressions;
+  changing a loop variable in the loop body.
+- **Calls:** `System.out` and `System.err`; `printStackTrace`; `Thread.sleep`; `Instant.now()` without a `Clock` (use `Instant.now(clock)`, or a fixed `Instant` in tests).
+- **Switching off guardrails:** `@SuppressWarnings` and `@Disabled`.
+- **Statements:** `if`, `else` and loops without braces; more than one statement per line.
 
 ### Tests
 
