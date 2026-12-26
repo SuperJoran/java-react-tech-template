@@ -115,3 +115,10 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
   - plain CSS, no UI library;
   - pages in `src/pages`, reusable parts in `src/components`;
   - tests next to the component (`*.test.tsx`), using the fetch stub from `src/test/mockFetch.ts`.
+
+## End-to-end tests
+
+- **Scope.** `e2e/tests/*.spec.ts` covers only the main user flows across the whole stack. Details and edge cases belong in the backend and component tests.
+- **Data:** tests create their own data with unique names and never depend on demo data or an empty database.
+- **Locators:** by role, label or test id, as a user would find the element; no CSS classes.
+- **Eventual consistency:** wait with retrying assertions (`expect(...).toPass()`), never with a fixed sleep.

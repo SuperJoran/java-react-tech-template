@@ -11,6 +11,7 @@ See `README.md` for the human-oriented overview.
 | Contract | `api/openapi.yaml` (OpenAPI 3.0), shared by backend and frontend |
 | Backend | `backend/`: Java 25, Spring Boot 4.2, Spring Modulith 2.2, Spring Data JPA, Flyway, PostgreSQL 18, openapi-generator-maven-plugin (`spring`, `interfaceOnly`) |
 | Frontend | `frontend/`: React 19, Vite, TypeScript (strict, pinned to 5.9 for openapi-typescript), openapi-typescript + openapi-fetch, react-router, Vitest, oxlint |
+| End-to-end | `e2e/`: Playwright (TypeScript, Chromium) against the full stack |
 | Runtime | `Dockerfile` (node → maven → JRE), `compose.yaml` (Postgres; the app under profile `app`) |
 
 Docker must be running: local dev, the full stack and the backend tests all need it.
@@ -31,14 +32,19 @@ npm run dev                         # :5173, proxies /api, /actuator, /openapi.y
 # full stack (from the root)
 docker compose --profile app up --build
 docker compose down -v              # reset the dev database
+
+# end-to-end (from e2e/, with the full stack running)
+npm ci && npx playwright install chromium
+npm run typecheck && npm test       # E2E_BASE_URL overrides http://localhost:8080
 ```
 
 A change is done when `./mvnw verify` (backend) and `npm run lint && npm test -- --run && npm run build` (frontend)
 are green for the parts you touched. For changes to `Dockerfile`, `compose.yaml` or the contract, also check
-`docker compose --profile app up --build` and `/actuator/health`.
+`docker compose --profile app up --build` and `/actuator/health`. For changes to a user flow or to `e2e/`, also run the
+end-to-end tests.
 
-CI (`.github/workflows/build.yml`) runs the same backend and frontend checks plus a Docker image build on every push to
-`main` and on every pull request.
+CI (`.github/workflows/build.yml`) runs the same backend and frontend checks, builds the Docker image and runs the
+end-to-end tests against it, on every push to `main` and on every pull request.
 
 ## Coding standards
 
@@ -58,5 +64,6 @@ When a request conflicts with it, point that out instead of silently deviating.
 - Commit or push only when asked.
 - Never commit generated or build output:
   - `target/`, `dist/`, `node_modules/`;
+  - `e2e/playwright-report/`, `e2e/test-results/`;
   - `frontend/src/api/schema.d.ts`;
   - `backend/src/main/resources/static/`, which the Docker build fills.

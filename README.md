@@ -6,6 +6,7 @@ Spring Boot 4 (Spring Modulith) + React 19, with one shared OpenAPI contract and
 api/openapi.yaml   shared contract (REPR: one tag = one operation = one endpoint, with its own Request/Response)
 backend/           Spring Boot 4.2, Java 25, Spring Modulith 2.2, openapi-generator-maven-plugin (spring, interfaceOnly)
 frontend/          Vite + React 19 + TypeScript, types via openapi-typescript, client via openapi-fetch
+e2e/               Playwright end-to-end tests against the full stack
 compose.yaml       PostgreSQL 18 (+ the app under the `app` profile)
 Dockerfile         node build -> maven build (frontend in /static) -> JRE runtime
 ```
@@ -37,6 +38,19 @@ docker compose --profile app up --build
 - Health: http://localhost:8080/actuator/health
 
 The image build skips the tests; run them with `./mvnw verify` in `backend/`.
+
+## End-to-end tests
+
+Playwright tests in `e2e/` drive the running app through the browser. CI runs them against the Docker image it just built.
+
+```bash
+docker compose --profile app up --build --detach --wait   # from the root
+cd e2e && npm ci && npx playwright install chromium       # once
+npm test                                                  # npm test -- --ui for the interactive mode
+```
+
+`E2E_BASE_URL` (default `http://localhost:8080`) points the tests at another instance, for example
+`http://localhost:5173` for the Vite dev server.
 
 ## Database
 
