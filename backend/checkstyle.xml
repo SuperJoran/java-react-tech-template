@@ -4,6 +4,22 @@
         "https://checkstyle.org/dtds/configuration_1_3.dtd">
 <module name="Checker">
     <property name="severity" value="error"/>
+
+    <!-- Tests inject their fields; production code does not. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="noAutowired"/>
+        <property name="files" value="[\\/]src[\\/]test[\\/]"/>
+    </module>
+
+    <!-- Size -->
+    <module name="FileLength">
+        <property name="max" value="300"/>
+    </module>
+    <module name="LineLength">
+        <property name="fileExtensions" value="java"/>
+        <property name="max" value="120"/>
+    </module>
+
     <module name="TreeWalker">
         <!-- Comments -->
         <module name="TodoComment">
@@ -97,5 +113,54 @@
         <!-- Statements -->
         <module name="NeedBraces"/>
         <module name="OneStatementPerLine"/>
+
+        <!-- Complexity and size -->
+        <module name="CyclomaticComplexity">
+            <property name="max" value="10"/>
+        </module>
+        <module name="NPathComplexity">
+            <property name="max" value="200"/>
+        </module>
+        <module name="MethodLength">
+            <property name="max" value="40"/>
+        </module>
+        <module name="ParameterNumber">
+            <property name="max" value="7"/>
+        </module>
+        <module name="NestedIfDepth">
+            <property name="max" value="1"/>
+        </module>
+        <module name="NestedTryDepth">
+            <property name="max" value="0"/>
+        </module>
+
+        <!-- Naming -->
+        <module name="PackageName"/>
+        <module name="TypeName"/>
+        <module name="MethodName"/>
+        <module name="ConstantName"/>
+        <module name="StaticVariableName"/>
+        <module name="MemberName"/>
+        <module name="ParameterName"/>
+        <module name="LambdaParameterName"/>
+        <module name="CatchParameterName"/>
+        <module name="LocalVariableName"/>
+        <module name="LocalFinalVariableName"/>
+        <module name="PatternVariableName"/>
+        <module name="RecordComponentName"/>
+        <module name="ClassTypeParameterName"/>
+        <module name="InterfaceTypeParameterName"/>
+        <module name="RecordTypeParameterName"/>
+        <module name="MethodTypeParameterName"/>
+
+        <!-- Encapsulation and injection -->
+        <module name="VisibilityModifier">
+            <property name="packageAllowed" value="true"/>
+        </module>
+        <module name="MatchXpath">
+            <property name="id" value="noAutowired"/>
+            <property name="query" value="//ANNOTATION[IDENT[@text='Autowired'] or DOT/IDENT[last()][@text='Autowired']]"/>
+            <message key="matchxpath.match" value="Do not use @Autowired. Use constructor injection: a single constructor needs no annotation."/>
+        </module>
     </module>
 </module>
