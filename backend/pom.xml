@@ -206,7 +206,7 @@
                 </executions>
             </plugin>
             <plugin>
-                <!-- No comments in hand-written Java code; generated sources are not checked. -->
+                <!-- Guardrails for hand-written Java code, before compile and tests; generated sources are not checked. -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
                 <version>${maven-checkstyle-plugin.version}</version>
@@ -232,7 +232,7 @@
                 <executions>
                     <execution>
                         <id>checkstyle</id>
-                        <phase>verify</phase>
+                        <phase>validate</phase>
                         <goals>
                             <goal>check</goal>
                         </goals>
