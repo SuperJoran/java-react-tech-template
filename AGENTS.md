@@ -19,6 +19,10 @@ Docker must be running: local dev, the full stack and the backend tests all need
 ## Commands
 
 ```bash
+# local guardrails (from the root)
+git config core.hooksPath .githooks # once per clone: enables the pre-push hook
+scripts/check-java.sh --fix         # format + all Java checks that need no Docker
+
 # backend (from backend/)
 ./mvnw spotless:apply               # format the Java code; run it before you finish a change
 ./mvnw verify                       # build + all tests (Testcontainers Postgres)
@@ -46,6 +50,10 @@ end-to-end tests.
 
 CI (`.github/workflows/build.yml`) runs the same backend and frontend checks, builds the Docker image and runs the
 end-to-end tests against it, on every push to `main` and on every pull request.
+
+`scripts/check-java.sh` (Spotless, Checkstyle, `ArchitectureTest`, `ModularityTest`) also runs in two hooks: when Claude Code
+finishes a turn (`.claude/settings.json`) and before a `git push` (`.githooks/pre-push`). Never bypass them with `--no-verify`.
+They don't replace `./mvnw verify`. When you add a check or test class that needs no Docker, make sure the script runs it.
 
 ## Coding standards
 
