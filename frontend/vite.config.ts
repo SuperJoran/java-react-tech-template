@@ -18,5 +18,12 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
     unstubGlobals: true,
+    // Only with --coverage: lcov for SonarQube Cloud (paths relative to the repo root), text for the console.
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', ['lcov', { projectRoot: '..' }]],
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/**/*.d.ts'],
+    },
   },
 })
