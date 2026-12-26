@@ -21,8 +21,9 @@ class ProductProjector {
 
     @ApplicationModuleListener
     void on(ProductCreated event) {
-        if (products.insertIfAbsent(event.productId(), event.name(), event.description(), event.price(),
-                event.initialStock()) == 0) {
+        if (products.insertIfAbsent(
+                        event.productId(), event.name(), event.description(), event.price(), event.initialStock())
+                == 0) {
             log.debug("Ignored duplicate {}", event);
         }
     }

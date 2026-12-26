@@ -37,14 +37,11 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 @Import(TestcontainersConfiguration.class)
 class PlaceOrderScenarioTests {
 
-    @Autowired
-    PlaceOrderHandler placeOrder;
+    @Autowired PlaceOrderHandler placeOrder;
 
-    @Autowired
-    ProductStockRepository products;
+    @Autowired ProductStockRepository products;
 
-    @Autowired
-    PurchaseOrderRepository orders;
+    @Autowired PurchaseOrderRepository orders;
 
     @Test
     void lowersStockAndPublishesOrderPlacedAndStockChanged(Scenario scenario, AssertablePublishedEvents events) {
@@ -61,11 +58,13 @@ class PlaceOrderScenarioTests {
                     assertThat(event.total()).isEqualByComparingTo("37.50");
                     assertThat(event.placedAt()).isNotNull();
                     assertThat(orders.existsById(order.orderId())).isTrue();
-                    assertThat(products.findById(productId)).get()
+                    assertThat(products.findById(productId))
+                            .get()
                             .returns(7, ProductStock::getStock)
                             .returns(1L, ProductStock::getVersion);
                 });
-        assertThat(events).contains(StockChanged.class)
+        assertThat(events)
+                .contains(StockChanged.class)
                 .matching(event -> event.productId().equals(productId) && event.stock() == 7 && event.version() == 1);
     }
 
@@ -85,7 +84,8 @@ class PlaceOrderScenarioTests {
                 .isThrownBy(() -> placeOrder.handle(new PlaceOrderCommand(productId, 3)))
                 .satisfies(e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
 
-        assertThat(products.findById(productId)).get()
+        assertThat(products.findById(productId))
+                .get()
                 .returns(2, ProductStock::getStock)
                 .returns(0L, ProductStock::getVersion);
         assertThat(orders.count()).isEqualTo(ordersBefore);
@@ -118,7 +118,8 @@ class PlaceOrderScenarioTests {
         }
         assertThat(placed).isEqualTo(5);
         assertThat(rejected).isEqualTo(3);
-        assertThat(products.findById(productId)).get()
+        assertThat(products.findById(productId))
+                .get()
                 .returns(0, ProductStock::getStock)
                 .returns(5L, ProductStock::getVersion);
     }

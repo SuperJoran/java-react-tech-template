@@ -4,6 +4,5 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-public record OrderPlaced(UUID orderId, UUID productId, String productName, int quantity, BigDecimal total,
-        Instant placedAt) {
-}
+public record OrderPlaced(
+        UUID orderId, UUID productId, String productName, int quantity, BigDecimal total, Instant placedAt) {}

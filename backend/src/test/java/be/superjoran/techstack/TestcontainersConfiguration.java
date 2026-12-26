@@ -11,12 +11,12 @@ public class TestcontainersConfiguration {
 
     static final DockerImageName POSTGRES_IMAGE = DockerImageName.parse("postgres:18-alpine");
 
-    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(POSTGRES_IMAGE) {
+    private static final PostgreSQLContainer POSTGRES =
+            new PostgreSQLContainer(POSTGRES_IMAGE) {
 
-        @Override
-        public void close() {
-        }
-    };
+                @Override
+                public void close() {}
+            };
 
     @Bean
     @ServiceConnection

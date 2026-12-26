@@ -21,10 +21,15 @@ public class CreateProductHandler {
 
     @Transactional
     public UUID handle(CreateProductCommand command) {
-        var product = products.save(
-                new Product(UUID.randomUUID(), command.name(), command.description(), command.price()));
-        events.publishEvent(new ProductCreated(product.getId(), product.getName(), product.getDescription(),
-                product.getPrice(), command.initialStock()));
+        var product =
+                products.save(new Product(UUID.randomUUID(), command.name(), command.description(), command.price()));
+        events.publishEvent(
+                new ProductCreated(
+                        product.getId(),
+                        product.getName(),
+                        product.getDescription(),
+                        product.getPrice(),
+                        command.initialStock()));
         return product.getId();
     }
 }

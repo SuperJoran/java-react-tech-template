@@ -13,8 +13,7 @@ import jakarta.persistence.Table;
 @Table(schema = "orders", name = "purchase_order")
 public class PurchaseOrder {
 
-    @Id
-    private UUID id;
+    @Id private UUID id;
 
     @Column(nullable = false)
     private UUID productId;
@@ -31,8 +30,7 @@ public class PurchaseOrder {
     @Column(nullable = false)
     private Instant placedAt;
 
-    protected PurchaseOrder() {
-    }
+    protected PurchaseOrder() {}
 
     PurchaseOrder(UUID productId, String productName, int quantity, BigDecimal unitPrice, Instant placedAt) {
         this.id = UUID.randomUUID();

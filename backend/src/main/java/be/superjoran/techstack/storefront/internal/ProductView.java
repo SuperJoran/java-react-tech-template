@@ -12,8 +12,7 @@ import jakarta.persistence.Table;
 @Table(schema = "storefront", name = "product")
 public class ProductView {
 
-    @Id
-    private UUID id;
+    @Id private UUID id;
 
     @Column(nullable = false, length = 100)
     private String name;
@@ -30,8 +29,7 @@ public class ProductView {
     @Column(nullable = false)
     private long version;
 
-    protected ProductView() {
-    }
+    protected ProductView() {}
 
     ProductDetails toDetails() {
         return new ProductDetails(id, name, description, price, stock);

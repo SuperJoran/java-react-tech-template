@@ -17,8 +17,6 @@ public class OrderQueries {
     }
 
     public List<OrderDetails> listOrders() {
-        return orders.findAll(Sort.by(Sort.Direction.DESC, "placedAt")).stream()
-                .map(OrderView::toDetails)
-                .toList();
+        return orders.findAll(Sort.by(Sort.Direction.DESC, "placedAt")).stream().map(OrderView::toDetails).toList();
     }
 }

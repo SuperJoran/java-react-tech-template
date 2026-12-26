@@ -25,14 +25,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import(TestcontainersConfiguration.class)
 class StockInitializerScenarioTests {
 
-    @Autowired
-    ProductStockRepository products;
+    @Autowired ProductStockRepository products;
 
-    @Autowired
-    PlaceOrderHandler placeOrder;
+    @Autowired PlaceOrderHandler placeOrder;
 
-    @Autowired
-    DataSource dataSource;
+    @Autowired DataSource dataSource;
 
     @Test
     void addsProductWithInitialStockOnProductCreated(Scenario scenario) {
@@ -40,12 +37,15 @@ class StockInitializerScenarioTests {
 
         scenario.publish(new ProductCreated(productId, "Stocked product", "desc", new BigDecimal("12.50"), 8))
                 .andWaitForStateChange(() -> products.findById(productId))
-                .andVerify(product -> assertThat(product).get().satisfies(p -> {
-                    assertThat(p.getName()).isEqualTo("Stocked product");
-                    assertThat(p.getPrice()).isEqualByComparingTo("12.50");
-                    assertThat(p.getStock()).isEqualTo(8);
-                    assertThat(p.getVersion()).isZero();
-                }));
+                .andVerify(product ->
+                        assertThat(product)
+                                .get()
+                                .satisfies(p -> {
+                                    assertThat(p.getName()).isEqualTo("Stocked product");
+                                    assertThat(p.getPrice()).isEqualByComparingTo("12.50");
+                                    assertThat(p.getStock()).isEqualTo(8);
+                                    assertThat(p.getVersion()).isZero();
+                                }));
     }
 
     @Test
@@ -60,8 +60,10 @@ class StockInitializerScenarioTests {
         var publications = new EventPublications(dataSource);
         scenario.publish(event)
                 .andWaitForStateChange(() -> publications.pendingMentioning(productId), pending -> pending == 0)
-                .andVerify(pending -> assertThat(products.findById(productId)).get()
-                        .returns(6, ProductStock::getStock)
-                        .returns(1L, ProductStock::getVersion));
+                .andVerify(pending ->
+                        assertThat(products.findById(productId))
+                                .get()
+                                .returns(6, ProductStock::getStock)
+                                .returns(1L, ProductStock::getVersion));
     }
 }
