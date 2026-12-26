@@ -53,6 +53,20 @@ npm test                                                  # npm test -- --ui for
 `E2E_BASE_URL` (default `http://localhost:8080`) points the tests at another instance, for example
 `http://localhost:5173` for the Vite dev server.
 
+## SonarQube Cloud
+
+The `sonar` job in CI analyses backend, frontend and e2e as one
+[SonarQube Cloud project](https://sonarcloud.io/project/overview?id=SuperJoran_java-tech-template), with the test coverage
+of the backend (JaCoCo) and the frontend (Vitest), and fails when the quality gate fails.
+Without a `SONAR_TOKEN` secret the analysis is skipped. To set it up for a new project based on this template:
+
+1. Import the repo at https://sonarcloud.io and turn off Automatic Analysis (Administration → Analysis Method).
+2. Set `sonar.organization` and `sonar.projectKey` in `sonar-project.properties`, and the project link above.
+3. Add the token as a repository secret: `gh secret set SONAR_TOKEN`.
+
+Coverage locally: `./mvnw verify` writes `backend/target/site/jacoco/index.html`, `npm test -- --run --coverage` writes
+`frontend/coverage/lcov-report/index.html`.
+
 ## Database
 
 - Every module has its own PostgreSQL schema: `catalog`, `orders` and `storefront`. No foreign keys across schemas.

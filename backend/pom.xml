@@ -26,6 +26,7 @@
         <checkstyle.version>14.5.0</checkstyle.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
         <google-java-format.version>2.0.0</google-java-format.version>
+        <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <openapi.spec>${project.basedir}/../api/openapi.yaml</openapi.spec>
     </properties>
 
@@ -268,6 +269,33 @@
                         <phase>validate</phase>
                         <goals>
                             <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- Test coverage for SonarQube Cloud: verify writes target/site/jacoco/jacoco.xml. -->
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco-maven-plugin.version}</version>
+                <configuration>
+                    <excludes>
+                        <!-- Generated from ../api/openapi.yaml. -->
+                        <exclude>be/superjoran/techstack/api/**</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>jacoco-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>jacoco-report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
                         </goals>
                     </execution>
                 </executions>

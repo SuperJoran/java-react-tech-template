@@ -49,7 +49,9 @@ are green for the parts you touched. For changes to `Dockerfile`, `compose.yaml`
 end-to-end tests.
 
 CI (`.github/workflows/build.yml`) runs the same backend and frontend checks, builds the Docker image and runs the
-end-to-end tests against it, on every push to `main` and on every pull request.
+end-to-end tests against it, on every push to `main` and on every pull request. Its `sonar` job then sends the code and the
+test coverage to SonarQube Cloud (`sonar-project.properties`) and fails when the quality gate fails. When you add a source or
+test directory, add it to `sonar-project.properties`.
 
 `scripts/check-java.sh` (Spotless, Checkstyle, `ArchitectureTest`, `ModularityTest`) also runs in two hooks: when Claude Code
 finishes a turn (`.claude/settings.json`) and before a `git push` (`.githooks/pre-push`). Never bypass them with `--no-verify`.
@@ -72,7 +74,7 @@ When a request conflicts with it, point that out instead of silently deviating.
 - Conventional Commits (`feat:`, `fix:`, `chore:`, ...), one logical change per commit.
 - Commit or push only when asked.
 - Never commit generated or build output:
-  - `target/`, `dist/`, `node_modules/`;
+  - `target/`, `dist/`, `node_modules/`, `frontend/coverage/`;
   - `e2e/playwright-report/`, `e2e/test-results/`;
   - `frontend/src/api/schema.d.ts`;
   - `backend/src/main/resources/static/`, which the Docker build fills.

@@ -27,6 +27,18 @@ jobs:
           cache: maven
       # Testcontainers uses the runner's Docker daemon.
       - run: ./mvnw -B verify
+      # The sonar job needs the classes, their dependencies and the coverage report.
+      - run: ./mvnw -B -q dependency:copy-dependencies
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sonar-backend
+          path: |
+            backend/target/classes
+            backend/target/test-classes
+            backend/target/dependency
+            backend/target/site/jacoco/jacoco.xml
+          if-no-files-found: error
+          retention-days: 1
 
   frontend:
     runs-on: ubuntu-latest
@@ -42,8 +54,44 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test -- --run
+      - run: npm test -- --run --coverage
       - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sonar-frontend
+          path: frontend/coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 1
+
+  # Analyses backend, frontend and e2e as one project (sonar-project.properties) and fails on the quality gate.
+  # Without a SONAR_TOKEN (a new project, a pull request from a fork or Dependabot) the steps are skipped.
+  sonar:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
+    steps:
+      - if: env.HAS_SONAR_TOKEN == 'false'
+        run: echo "::notice::SonarQube Cloud analysis skipped because SONAR_TOKEN is not available."
+      - if: env.HAS_SONAR_TOKEN == 'true'
+        uses: actions/checkout@v7
+        with:
+          # Full history: Sonar uses git blame to find new code.
+          fetch-depth: 0
+      - if: env.HAS_SONAR_TOKEN == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: sonar-backend
+          path: backend/target
+      - if: env.HAS_SONAR_TOKEN == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: sonar-frontend
+          path: frontend/coverage
+      - if: env.HAS_SONAR_TOKEN == 'true'
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   # Builds the image once and runs the end-to-end tests against that same image.
   docker:
