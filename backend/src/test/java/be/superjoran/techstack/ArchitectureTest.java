@@ -30,46 +30,66 @@ class ArchitectureTest {
 
     private static final String ROOT = TechStackApplication.class.getPackageName();
 
-    private static final JavaClasses CLASSES = new ClassFileImporter()
-            .withImportOption(new ImportOption.DoNotIncludeTests())
-            .importPackages(ROOT);
+    private static final JavaClasses CLASSES =
+            new ClassFileImporter().withImportOption(new ImportOption.DoNotIncludeTests()).importPackages(ROOT);
 
     @Test
     void mapsEntitiesToTheSchemaOfTheirModule() {
-        classes().that().areAnnotatedWith(Entity.class)
+        classes()
+                .that()
+                .areAnnotatedWith(Entity.class)
                 .should(beMappedToTheSchemaOfTheirModule())
-                .because("a module owns its tables and never reads those of another module; "
-                        + "set @Table(schema = \"<module>\") and keep a copy of other modules' data, fed by their events")
+                .because(
+                        "a module owns its tables and never reads those of another module; "
+                                + "set @Table(schema = \"<module>\") and keep a copy of other modules' data, fed by their events")
                 .check(CLASSES);
     }
 
     @Test
     void keepsPersistenceOutOfTheWebLayer() {
-        noClasses().that().resideInAPackage(ROOT + ".*.web..")
-                .should().dependOnClassesThat().areAnnotatedWith(Entity.class)
-                .orShould().dependOnClassesThat().areAssignableTo(Repository.class)
-                .because("OSIV is off; call a command handler or query of the module, which returns records "
-                        + "built inside its transaction")
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + ".*.web..")
+                .should()
+                .dependOnClassesThat()
+                .areAnnotatedWith(Entity.class)
+                .orShould()
+                .dependOnClassesThat()
+                .areAssignableTo(Repository.class)
+                .because(
+                        "OSIV is off; call a command handler or query of the module, which returns records "
+                                + "built inside its transaction")
                 .check(CLASSES);
     }
 
     @Test
     void implementsTheGeneratedApiInEveryEndpoint() {
-        classes().that().resideInAPackage(ROOT + ".*..")
-                .and().areMetaAnnotatedWith(Controller.class)
-                .should().resideInAPackage(ROOT + ".*.web..")
-                .andShould().haveSimpleNameEndingWith("Endpoint")
-                .andShould().implement(resideInAPackage(ROOT + ".api").and(simpleNameEndingWith("Api")))
-                .because("the contract comes first; add the operation to api/openapi.yaml and implement the "
-                        + "generated XxxApi as XxxEndpoint in the web package of the module")
+        classes()
+                .that()
+                .resideInAPackage(ROOT + ".*..")
+                .and()
+                .areMetaAnnotatedWith(Controller.class)
+                .should()
+                .resideInAPackage(ROOT + ".*.web..")
+                .andShould()
+                .haveSimpleNameEndingWith("Endpoint")
+                .andShould()
+                .implement(resideInAPackage(ROOT + ".api").and(simpleNameEndingWith("Api")))
+                .because(
+                        "the contract comes first; add the operation to api/openapi.yaml and implement the "
+                                + "generated XxxApi as XxxEndpoint in the web package of the module")
                 .check(CLASSES);
     }
 
     @Test
     void declaresEventsAsRecords() {
-        classes().that().resideInAPackage(ROOT + ".*.events..")
-                .and().doNotHaveSimpleName("package-info")
-                .should().beRecords()
+        classes()
+                .that()
+                .resideInAPackage(ROOT + ".*.events..")
+                .and()
+                .doNotHaveSimpleName("package-info")
+                .should()
+                .beRecords()
                 .because("a domain event is immutable")
                 .check(CLASSES);
     }
@@ -77,10 +97,13 @@ class ArchitectureTest {
     @Test
     void consumesEventsThroughTheOutbox() {
         noMethods()
-                .should().beAnnotatedWith(EventListener.class)
-                .orShould().beAnnotatedWith(TransactionalEventListener.class)
-                .because("listeners run after commit, asynchronously and in their own transaction; "
-                        + "use @ApplicationModuleListener")
+                .should()
+                .beAnnotatedWith(EventListener.class)
+                .orShould()
+                .beAnnotatedWith(TransactionalEventListener.class)
+                .because(
+                        "listeners run after commit, asynchronously and in their own transaction; "
+                                + "use @ApplicationModuleListener")
                 .check(CLASSES);
     }
 
@@ -88,13 +111,17 @@ class ArchitectureTest {
         return new ArchCondition<>("be mapped to the schema of their module") {
             @Override
             public void check(JavaClass entity, ConditionEvents events) {
-                Optional<String> module = PackageMatcher.of(ROOT + ".(*)..")
-                        .match(entity.getPackageName())
-                        .map(match -> match.getGroup(1));
+                Optional<String> module =
+                        PackageMatcher.of(ROOT + ".(*)..")
+                                .match(entity.getPackageName())
+                                .map(match -> match.getGroup(1));
                 String schema = entity.tryGetAnnotationOfType(Table.class).map(Table::schema).orElse("");
-                events.add(new SimpleConditionEvent(entity, module.filter(schema::equals).isPresent(),
-                        "%s in module '%s' is mapped to schema '%s'"
-                                .formatted(entity.getName(), module.orElse(""), schema)));
+                events.add(
+                        new SimpleConditionEvent(
+                                entity,
+                                module.filter(schema::equals).isPresent(),
+                                "%s in module '%s' is mapped to schema '%s'"
+                                        .formatted(entity.getName(), module.orElse(""), schema)));
             }
         };
     }
