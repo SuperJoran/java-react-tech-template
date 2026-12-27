@@ -3,7 +3,6 @@ import { defineConfig } from 'vitest/config'
 
 const backend = 'http://localhost:8080'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -19,7 +18,6 @@ export default defineConfig({
     restoreMocks: true,
     unstubGlobals: true,
     expect: { requireAssertions: true },
-    // Only with --coverage: lcov for SonarQube Cloud (paths relative to the repo root), text for the console.
     coverage: {
       provider: 'v8',
       reporter: ['text', ['lcov', { projectRoot: '..' }]],

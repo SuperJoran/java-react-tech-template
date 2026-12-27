@@ -5,7 +5,6 @@ import { OrdersPage } from './pages/OrdersPage'
 import { ProductDetailPage } from './pages/ProductDetailPage'
 import { ProductsPage } from './pages/ProductsPage'
 
-/** Routes only; the router itself is provided by main.tsx (BrowserRouter) or tests (MemoryRouter). */
 export function App() {
   return (
     <>

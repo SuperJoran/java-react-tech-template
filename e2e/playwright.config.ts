@@ -2,7 +2,6 @@ import { defineConfig, devices } from '@playwright/test'
 
 const isCI = !!process.env.CI
 
-/** Tests a running app; start it first (see README.md). Point E2E_BASE_URL at :5173 to test the Vite dev server. */
 export default defineConfig({
   testDir: './tests',
   forbidOnly: isCI,

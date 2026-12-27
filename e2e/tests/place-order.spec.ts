@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 
 test('a new product can be ordered and shows up in the orders', async ({ page }) => {
-  // Unique name: the test creates its own data, so it can run repeatedly against the same database.
   const productName = `E2E product ${randomUUID()}`
 
   await page.goto('/')
@@ -15,8 +14,6 @@ test('a new product can be ordered and shows up in the orders', async ({ page })
   await expect(page.getByRole('heading', { name: productName })).toBeVisible()
   await expect(page.getByTestId('stock')).toHaveText('10')
 
-  // Reads and cross-module data are eventually consistent (see CODING_STANDARDS.md), so the steps below retry.
-  // `orders` may process ProductCreated later than the storefront; until then placing an order answers 404.
   const orderPlaced = page.getByRole('status')
   await expect(async () => {
     await page.getByLabel('Quantity').fill('3')

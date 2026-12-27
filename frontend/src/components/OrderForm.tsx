@@ -5,7 +5,6 @@ import { ErrorMessage } from './ErrorMessage'
 
 interface OrderFormProps {
   productId: string
-  /** Called after a successful order, e.g. to refresh the stock. */
   onOrdered?: (order: PlaceOrderResponse) => void
 }
 

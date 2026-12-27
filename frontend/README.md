@@ -16,9 +16,11 @@ openapi-fetch client. Following the REPR pattern there is one function per opera
 | `npm test`         | Vitest + Testing Library (`npm test -- --run` for a single run)       |
 | `npm run format`   | oxfmt, for `frontend/` and `e2e/`                                     |
 | `npm run lint`     | oxlint, types included                                                |
+| `npm run architecture` | dependency-cruiser: rules for the imports                        |
+| `npm run dead-code` | Knip: unused files, exports and packages                            |
 | `npm run build`    | Typecheck + production build into `dist/`                             |
 
-`generate` runs automatically before `dev`, `test` and `build`.
+`generate` runs automatically before `dev`, `test`, `build` and the checks that need it.
 
 ## Docker
 

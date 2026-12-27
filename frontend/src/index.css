@@ -53,7 +53,6 @@ a {
   color: var(--accent);
 }
 
-/* Navigation */
 .topbar {
   display: flex;
   gap: 1.25rem;
@@ -90,7 +89,6 @@ a {
   gap: 0.5rem;
 }
 
-/* Surfaces */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -143,7 +141,6 @@ th {
   margin: 0;
 }
 
-/* Forms */
 label {
   display: flex;
   flex-direction: column;
@@ -206,7 +203,6 @@ button:disabled {
   cursor: default;
 }
 
-/* Feedback */
 .alert {
   padding: 0.6rem 0.9rem;
   border-radius: 6px;

@@ -2,8 +2,16 @@
 
 Rules for all code in this repository. The `catalog`/`orders` domain is sample code that demonstrates these rules.
 
-The rules in `ArchitectureTest` (`backend/src/test`) apply as well and are not repeated here; its failure messages say what to do instead.
+The rules in `ArchitectureTest` (`backend/src/test`), `frontend/.dependency-cruiser.mjs` and `frontend/architecture.test.ts` apply as well and
+are not repeated here; their failure messages say what to do instead.
 When you add a deterministic check for a rule in this file, remove the rule here.
+
+## Comments
+
+No comments in Java, TypeScript, JavaScript and CSS: no doc comments, no block comments and no line comments, in production code, tests and
+configuration. Make the code explain itself through names, and put design rationale in this file. Checkstyle and
+`frontend/architecture.test.ts` enforce the rule, which also makes it impossible to switch off a check with a comment.
+Comments are allowed in the other files, such as YAML, SQL, shell scripts, JSON with comments and the Dockerfile.
 
 ## Contract first (REPR)
 
@@ -14,7 +22,7 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
    - its own `XxxRequest` and `XxxResponse` schemas (plus `XxxItem` for list entries). Don't share request or response schemas between operations;
    - errors as `application/problem+json` with the `Problem` schema.
 2. **Backend.** `./mvnw compile` generates `XxxApi` in `be.superjoran.techstack.api` and the models in `be.superjoran.techstack.api.model` (under `target/generated-sources`). Implement each operation in its own class, in the module that owns it. Endpoints stay thin: map API models to a command or query of the module and back.
-3. **Frontend.** `npm run generate` updates `src/api/schema.d.ts`. It runs automatically before dev, build and test, and the file is git-ignored. Add one function per operation in `src/api/endpoints/xxx.ts` and export it from `src/api/index.ts`.
+3. **Frontend.** `npm run generate` updates `src/api/schema.d.ts`. It runs automatically before dev, build and test, and the file is git-ignored. Add one function per operation in `src/api/endpoints/xxx.ts`, where `xxx` is the `operationId`, and export it from `src/api/index.ts`.
 
 ## Backend
 
@@ -69,11 +77,6 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
 ### Errors
 
 Errors are RFC 9457 `ProblemDetail`. Map domain exceptions to 400/404/409, not 500.
-
-### Comments
-
-No comments in Java code: no Javadoc, no block comments and no line comments, in `src/main/java` and `src/test/java`.
-Make the code explain itself through names, and put design rationale in this file. Checkstyle enforces the rule.
 
 ### Formatting
 
@@ -145,12 +148,19 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
 
 ## Frontend
 
-- **API calls:** errors surface as `ApiError` carrying the `Problem`; show its `detail` to the user.
+- **API calls:** `client.ts` looks up `globalThis.fetch` on every call, so that tests can stub it. Errors surface as `ApiError` carrying the `Problem`; show its `detail` to the user.
 - **Same-origin requests** (`baseUrl: ''`): in production Spring Boot serves the build from `classpath:/static`, with an SPA fallback to `index.html`.
-- **Styling and layout:**
-  - plain CSS, no UI library;
-  - pages in `src/pages`, reusable parts in `src/components`;
-  - tests next to the component (`*.test.tsx`), using the fetch stub from `src/test/mockFetch.ts`.
+- **Reads:** load data with `useAsync(load)`. `load` must be stable (an endpoint function or a `useCallback`), because a new function starts a new load.
+  While `reload` runs, the previous data stays visible.
+- **Eventual consistency:** only wait where the user just changed something.
+  - After CreateProduct, `NewProductPage` passes `justCreated` in the navigation state, and the detail page retries a 404 for a few seconds
+    (`retryWhileNotFound`). A deep link or an unknown id shows its 404 at once.
+  - After PlaceOrder, the detail page loads the product again after a short delay, because the stock arrives through an event.
+- **Layout:** pages in `src/pages`, reusable parts in `src/components`, both with plain CSS.
+  `App` holds only the routes; `main.tsx` and the tests each provide their own router.
+- **Runtime packages** need approval from the user; the `approved-packages` rule in `.dependency-cruiser.mjs` holds the list.
+- **Tests** use the fetch stub from `src/test/mockFetch.ts`. It answers 500 to a route without a stub, so that a missing stub fails.
+  `src/test/setup.ts` makes `Request` accept relative URLs, as browsers do and Node.js does not, so that production code can keep `baseUrl: ''`.
 - **Formatting:** oxfmt owns the layout of `frontend/` and `e2e/`, except Markdown and generated files (120 columns, no semicolons, single quotes).
   Don't format by hand: run `npm run format` in `frontend/`, which also covers `e2e/`. The options are in `.oxfmtrc.json`; `.editorconfig` sets the basics.
   oxfmt is still 0.x, so its version is pinned exactly.
@@ -158,6 +168,8 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
   - `npm run lint` (oxlint, also in `e2e/`) checks the types as well. Its rules are in `.oxlintrc.json` and are not repeated here; the messages say what to do instead.
     Warnings fail, and an `.oxlintrc.json` in a subdirectory is ignored.
   - oxlint checks types with TypeScript 7, `npm run build` with 5.9. When they disagree, the build decides.
+  - `npm run architecture` (dependency-cruiser) checks the imports, `npm run dead-code` (Knip) finds unused files, exports and packages.
+    The architecture test runs with the other tests.
   - A test fails without an assertion, and when something writes to `console.error` or `console.warn` (React reports `act()`, `key`
     and DOM mistakes there). Spy on `console` in the test itself only when that output is the expected behaviour.
 
@@ -177,3 +189,4 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
 - **Scope.** `e2e/tests/*.spec.ts` covers only the main user flows across the whole stack. Details and edge cases belong in the backend and component tests.
 - **Data:** tests create their own data with unique names and never depend on demo data or an empty database.
 - **Eventual consistency:** wait with retrying assertions (`expect(...).toPass()`).
+  This also applies to commands on data from another module: PlaceOrder answers 404 until `orders` has processed `ProductCreated`.
