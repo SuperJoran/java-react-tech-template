@@ -4,24 +4,11 @@ import { getProduct, retryWhileNotFound, useAsync, type RetryOptions } from '../
 import { ErrorMessage } from '../components/ErrorMessage'
 import { OrderForm } from '../components/OrderForm'
 import { formatPrice } from '../format'
+import { isJustCreated } from '../navigation'
 
-/** The storefront updates the stock asynchronously (StockChanged event), so re-fetch shortly after an order. */
-export const STOCK_REFRESH_DELAY_MS = 500
+const STOCK_REFRESH_DELAY_MS = 500
 
-/**
- * Right after CreateProduct the storefront may not have the product yet (it arrives through the ProductCreated
- * event), so a 404 is retried for a few seconds. Deep links and unknown ids still get their 404 at once.
- */
 const NEW_PRODUCT_RETRY: RetryOptions = { attempts: 10, delayMs: 300 }
-
-/** Navigation state for this page; NewProductPage sets `justCreated`. */
-export interface ProductDetailState {
-  justCreated?: boolean
-}
-
-function isJustCreated(state: unknown): boolean {
-  return typeof state === 'object' && state !== null && 'justCreated' in state && state.justCreated === true
-}
 
 export function ProductDetailPage() {
   const { productId = '' } = useParams()

@@ -38,7 +38,7 @@ describe('App', () => {
         body: { id, name: 'Coffee mug', description: 'Big', price: 12.5, stock },
       }),
       'POST /api/orders': () => {
-        stock -= 2 // the backend lowers the stock asynchronously
+        stock -= 2
         return { status: 201, body: { id: 'o-1', total: 25 } }
       },
     })
@@ -63,14 +63,13 @@ describe('App', () => {
     renderAt(`/products/${id}`)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(`Product ${id} not found`)
-    expect(calls).toHaveLength(1) // a deep link is not retried
+    expect(calls).toHaveLength(1)
   })
 
   it('creates a product and waits on its detail page until the storefront has it', async () => {
     let gets = 0
     const { calls } = mockFetch({
       'POST /api/products': { status: 201, body: { id } },
-      // The storefront only has the product once it has processed ProductCreated: 404 at first.
       [`GET /api/products/${id}`]: () =>
         ++gets < 3
           ? problem(404, 'Product not found', `Product ${id} does not exist`)

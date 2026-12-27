@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 
-export interface RecordedCall {
+interface RecordedCall {
   method: string
   path: string
   body: unknown
@@ -9,10 +9,6 @@ export interface RecordedCall {
 type Reply = { status: number; body?: unknown }
 type Handler = (call: RecordedCall) => Reply
 
-/**
- * Stubs global fetch with a route table keyed by "METHOD /path".
- * Unknown routes answer 500 so a missing stub fails loudly.
- */
 export function mockFetch(routes: Record<string, Reply | Handler>) {
   const calls: RecordedCall[] = []
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {

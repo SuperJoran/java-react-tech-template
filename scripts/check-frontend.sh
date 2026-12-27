@@ -106,9 +106,11 @@ start() {
   checks="$checks $name:$dir:$!"
 }
 
-# --ignore-scripts skips prelint: `generate` ran above, and must not rewrite the types while other checks read them.
+# --ignore-scripts skips the pre scripts: `generate` ran above, and must not rewrite the types while other checks read them.
 start format frontend npm run format:check
 start lint frontend npm run --ignore-scripts lint
+start architecture frontend npm run --ignore-scripts architecture
+start dead-code frontend npm run --ignore-scripts dead-code
 start e2e-lint e2e npm run lint
 start tests frontend npx --no vitest -- run
 

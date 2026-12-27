@@ -1,6 +1,5 @@
 import { ApiError } from '../api'
 
-/** Shows an error; for backend problems the Problem `detail` is the main message. */
 export function ErrorMessage({ error }: { error: unknown }) {
   if (error === undefined || error === null) {
     return null

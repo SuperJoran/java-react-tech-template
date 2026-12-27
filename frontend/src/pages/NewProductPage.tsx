@@ -2,7 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { createProduct } from '../api'
 import { ErrorMessage } from '../components/ErrorMessage'
-import type { ProductDetailState } from './ProductDetailPage'
+import type { ProductDetailState } from '../navigation'
 
 export function NewProductPage() {
   const navigate = useNavigate()
@@ -25,8 +25,6 @@ export function NewProductPage() {
         price: Number(price),
         stock: Number(stock),
       })
-      // The detail page reads from the storefront, which has the product only once it has processed the
-      // ProductCreated event: tell the page to wait for it instead of showing a 404 straight away.
       const state: ProductDetailState = { justCreated: true }
       await navigate(`/products/${created.id}`, { state })
     } catch (err) {
