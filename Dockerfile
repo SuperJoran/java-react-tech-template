@@ -11,7 +11,7 @@ RUN cd frontend && npm run build
 
 # ---------- 2. Backend: interfaces from the shared spec + Spring Boot jar ----------
 # Tests need Docker (Testcontainers), so they run outside the image build.
-FROM maven:3.9-eclipse-temurin-25 AS backend
+FROM maven:3.10.2-eclipse-temurin-27 AS backend
 WORKDIR /build
 COPY api/ api/
 COPY backend/pom.xml backend/
