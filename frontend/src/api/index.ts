@@ -1,4 +1,4 @@
-export { ApiError } from './client'
+export { ApiError, type ApiPaths } from './client'
 export * from './endpoints/listProducts'
 export * from './endpoints/getProduct'
 export * from './endpoints/createProduct'

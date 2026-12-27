@@ -14,6 +14,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    env: { TZ: 'Europe/Brussels' },
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
     unstubGlobals: true,
@@ -23,6 +24,7 @@ export default defineConfig({
       reporter: ['text', ['lcov', { projectRoot: '..' }]],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/**/*.d.ts'],
+      thresholds: { statements: 90, branches: 80, functions: 90, lines: 90 },
     },
   },
 })

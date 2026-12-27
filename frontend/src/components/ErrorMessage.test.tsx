@@ -16,6 +16,12 @@ describe('ErrorMessage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Conflict (409)Not enough stock')
   })
 
+  it('shows the status of a problem without a title and detail', () => {
+    render(<ErrorMessage error={new ApiError(409, {})} />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/^Error \(409\)$/)
+  })
+
   it.each([
     ['an Error', new Error('Network down'), 'Network down'],
     ['a string', 'Network down', 'Network down'],

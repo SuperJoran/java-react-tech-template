@@ -161,8 +161,14 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
 - **Styling:** plain CSS in `src/index.css`, with the colors as custom properties in `:root`. Write class names as literals in `className`
   (a condition or a template with literals is fine), so that `css-classes.test.ts` can compare them with the CSS. The test knows that React Router sets `active`.
 - **Runtime packages** need approval from the user; the `approved-packages` rule in `.dependency-cruiser.mjs` holds the list.
-- **Tests** use the fetch stub from `src/test/mockFetch.ts`. It answers 500 to a route without a stub, so that a missing stub fails.
-  `src/test/setup.ts` makes `Request` accept relative URLs, as browsers do and Node.js does not, so that production code can keep `baseUrl: ''`.
+- **Tests** describe what the user sees. Page tests start the whole app with `renderAt(path)` from `src/test/renderAt.tsx`.
+  - `mockFetch(on('GET /api/products', { status: 200, body: { products: [] } }))` from `src/test/mockFetch.ts` stubs the backend. The route, status and body
+    are typed from the contract. Pass a function for a reply that changes, waits or throws (a network error). `client.ts` exports the contract's types as `ApiPaths` for it.
+    TypeScript does not report an extra field in the body that a function returns; everything else it does.
+    A route without a stub answers 500, so that a missing stub fails.
+  - `src/test/setup.ts` makes `Request` accept relative URLs, as browsers do and Node.js does not, so that production code can keep `baseUrl: ''`.
+  - Tests run in the time zone Europe/Brussels (`vite.config.ts`), on every machine. It differs from UTC, so that a missing conversion to local time shows.
+  - `npm test -- --run --coverage`, as in CI, fails below the thresholds in `vite.config.ts`. Raise coverage with a test of behaviour, not by lowering a threshold.
 - **Formatting:** oxfmt owns the layout of `frontend/` and `e2e/`, except Markdown and generated files (120 columns, no semicolons, single quotes).
   Don't format by hand: run `npm run format` in `frontend/`, which also covers `e2e/`. The options are in `.oxfmtrc.json`; `.editorconfig` sets the basics.
   oxfmt is still 0.x, so its version is pinned exactly.
