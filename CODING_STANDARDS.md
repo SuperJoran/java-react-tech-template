@@ -151,6 +151,10 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
   - plain CSS, no UI library;
   - pages in `src/pages`, reusable parts in `src/components`;
   - tests next to the component (`*.test.tsx`), using the fetch stub from `src/test/mockFetch.ts`.
+- **Checks:** `scripts/check-frontend.sh` runs them all. Fix the code instead of weakening a rule.
+  - Lint warnings fail `npm run lint`, and an `.oxlintrc.json` in a subdirectory is ignored.
+  - A test fails without an assertion, and when something writes to `console.error` or `console.warn` (React reports `act()`, `key`
+    and DOM mistakes there). Spy on `console` in the test itself only when that output is the expected behaviour.
 
 ## End-to-end tests
 

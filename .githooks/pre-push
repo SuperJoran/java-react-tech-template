@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the Java checks before a push. Enable once per clone: git config core.hooksPath .githooks
+# Runs the Java and frontend checks before a push. Enable once per clone: git config core.hooksPath .githooks
 set -eu
 
 # Deleting a remote branch pushes no code: git then passes an all-zero local hash.
@@ -13,7 +13,16 @@ if [ "$pushes_code" = false ]; then
   exit 0
 fi
 
-if ! "$(git rev-parse --show-toplevel)/scripts/check-java.sh" >&2; then
+scripts="$(git rev-parse --show-toplevel)/scripts"
+failed=false
+if ! "$scripts/check-java.sh" >&2; then
   echo "Push stopped: the Java checks fail. Formatting: scripts/check-java.sh --fix" >&2
+  failed=true
+fi
+if ! "$scripts/check-frontend.sh" >&2; then
+  echo "Push stopped: the frontend checks fail. Run them again: scripts/check-frontend.sh" >&2
+  failed=true
+fi
+if [ "$failed" = true ]; then
   exit 1
 fi
