@@ -81,6 +81,16 @@ class ProductProjectionScenarioTests {
                                 .returns(2L, ProductView::getVersion));
     }
 
+    @Test
+    void keepsPublicationOfStockChangeForUnknownProduct(Scenario scenario) {
+        UUID productId = UUID.randomUUID();
+        var publications = new EventPublications(dataSource);
+
+        scenario.publish(new StockChanged(productId, 4, 1))
+                .andWaitForStateChange(() -> publications.failedMentioning(productId), failed -> failed == 1)
+                .andVerify(failed -> assertThat(products.existsById(productId)).isFalse());
+    }
+
     private int stockOf(UUID productId) {
         return products.findById(productId).map(ProductView::getStock).orElseThrow();
     }

@@ -35,22 +35,6 @@ public class ProductView {
         return new ProductDetails(id, name, description, price, stock);
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public BigDecimal getPrice() {
-        return price;
-    }
-
     public int getStock() {
         return stock;
     }
