@@ -15,6 +15,7 @@ See `README.md` for the human-oriented overview.
 | Runtime | `Dockerfile` (node → maven → JRE), `compose.yaml` (Postgres; the app under profile `app`) |
 
 Docker must be running: local dev, the full stack and the backend tests all need it.
+`frontend/` and `e2e/` need Node.js 24+ and npm 11.16+; `npm ci` refuses older versions.
 
 ## Commands
 
@@ -49,7 +50,7 @@ are green for the parts you touched. For changes to `Dockerfile`, `compose.yaml`
 `docker compose --profile app up --build` and `/actuator/health`. For changes to a user flow or to `e2e/`, also run the
 end-to-end tests.
 
-CI (`.github/workflows/build.yml`) runs the same backend and frontend checks, builds the Docker image and runs the
+CI (`.github/workflows/build.yml`) runs the same backend and frontend checks plus `npm audit`, builds the Docker image and runs the
 end-to-end tests against it, on every push to `main` and on every pull request. Its `sonar` job then sends the code and the
 test coverage to SonarQube Cloud (`sonar-project.properties`) and fails when the quality gate fails. When you add a source or
 test directory, add it to `sonar-project.properties`.
