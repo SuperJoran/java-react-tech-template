@@ -25,9 +25,7 @@ describe('OrderForm', () => {
     await order('3')
 
     expect(await screen.findByRole('status')).toHaveTextContent('Total: 59.97')
-    expect(calls).toEqual([
-      { method: 'POST', path: '/api/orders', body: { productId, quantity: 3 } },
-    ])
+    expect(calls).toEqual([{ method: 'POST', path: '/api/orders', body: { productId, quantity: 3 } }])
     expect(onOrdered).toHaveBeenCalledWith({ id: 'o-1', total: 59.97 })
   })
 

@@ -2,10 +2,10 @@
 # Runs every frontend check that needs no Docker and no build, in parallel, and shows all failures together.
 #
 #   scripts/check-frontend.sh         check only (git pre-push hook)
-#   scripts/check-frontend.sh --fix   same; formats first once there is a formatter (Claude Code Stop hook)
+#   scripts/check-frontend.sh --fix   format first (Claude Code Stop hook)
 #
-# Checks the working tree, uncommitted changes included. Skips when frontend/, e2e/, api/ and this script are the same
-# as on the default branch of origin, or as in the last successful run.
+# Checks the working tree, uncommitted changes included. Skips when everything in $inputs is the same as on the default
+# branch of origin, or as in the last successful run.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -17,17 +17,20 @@ case ${1:-} in
     ;;
 esac
 
+inputs="frontend e2e api .oxfmtrc.json .editorconfig scripts/check-frontend.sh"
+
 hashes_of() {
-  for path in frontend e2e api scripts/check-frontend.sh; do
+  for path in $inputs; do
     git rev-parse --verify --quiet "$1:$path" || return 1
   done
 }
 
 # Hashes the working tree through a temporary index, so the real index stays untouched.
+# shellcheck disable=SC2086 # inputs is a list
 hashes_of_working_tree() {
   index=$(mktemp)
   cp "$(git rev-parse --git-path index)" "$index" &&
-    GIT_INDEX_FILE=$index git add --all -- frontend e2e api scripts/check-frontend.sh 2>/dev/null &&
+    GIT_INDEX_FILE=$index git add --all -- $inputs 2>/dev/null &&
     tree=$(GIT_INDEX_FILE=$index git write-tree 2>/dev/null) &&
     hashes_of "$tree"
   status=$?
@@ -81,6 +84,12 @@ require_packages e2e
 logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
 
+if [ "${1:-}" = "--fix" ] && ! (cd frontend && npm run format) >"$logs/format" 2>&1; then
+  echo "== format failed (frontend/ and e2e/)"
+  tail -n 80 "$logs/format"
+  exit 1
+fi
+
 if ! (cd frontend && npm run generate) >"$logs/generate" 2>&1; then
   echo "== generate failed (frontend/)"
   tail -n 80 "$logs/generate"
@@ -98,6 +107,7 @@ start() {
 }
 
 # --ignore-scripts skips prelint: `generate` ran above, and must not rewrite the types while other checks read them.
+start format frontend npm run format:check
 start lint frontend npm run --ignore-scripts lint
 start e2e-lint e2e npm run lint
 start tests frontend npx --no vitest -- run

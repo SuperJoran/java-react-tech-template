@@ -9,6 +9,8 @@ updates:
     commit-message: { prefix: chore, include: scope }
     groups:
       npm-minor-and-patch:
+        # A new version of the formatter can change the layout: it gets its own pull request, to run `npm run format` in.
+        exclude-patterns: [oxfmt]
         update-types: [minor, patch]
     ignore:
       # openapi-typescript needs TypeScript 5.9.

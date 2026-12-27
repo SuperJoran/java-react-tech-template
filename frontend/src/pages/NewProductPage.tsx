@@ -44,13 +44,7 @@ export function NewProductPage() {
         <h1>New product</h1>
         <label>
           Name
-          <input
-            name="name"
-            required
-            maxLength={100}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+          <input name="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <label>
           Description

@@ -20,7 +20,7 @@ if ! "$scripts/check-java.sh" >&2; then
   failed=true
 fi
 if ! "$scripts/check-frontend.sh" >&2; then
-  echo "Push stopped: the frontend checks fail. Run them again: scripts/check-frontend.sh" >&2
+  echo "Push stopped: the frontend checks fail. Formatting: scripts/check-frontend.sh --fix" >&2
   failed=true
 fi
 if [ "$failed" = true ]; then

@@ -32,9 +32,21 @@
     ],
     "no-restricted-properties": [
       "error",
-      { "object": "window", "property": "fetch", "message": "Call an endpoint function from src/api; only src/api/client.ts talks HTTP." },
-      { "object": "globalThis", "property": "fetch", "message": "Call an endpoint function from src/api; only src/api/client.ts talks HTTP." },
-      { "object": "self", "property": "fetch", "message": "Call an endpoint function from src/api; only src/api/client.ts talks HTTP." }
+      {
+        "object": "window",
+        "property": "fetch",
+        "message": "Call an endpoint function from src/api; only src/api/client.ts talks HTTP."
+      },
+      {
+        "object": "globalThis",
+        "property": "fetch",
+        "message": "Call an endpoint function from src/api; only src/api/client.ts talks HTTP."
+      },
+      {
+        "object": "self",
+        "property": "fetch",
+        "message": "Call an endpoint function from src/api; only src/api/client.ts talks HTTP."
+      }
     ]
   },
   "overrides": [

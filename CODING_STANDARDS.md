@@ -151,6 +151,9 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
   - plain CSS, no UI library;
   - pages in `src/pages`, reusable parts in `src/components`;
   - tests next to the component (`*.test.tsx`), using the fetch stub from `src/test/mockFetch.ts`.
+- **Formatting:** oxfmt owns the layout of `frontend/` and `e2e/`, except Markdown and generated files (120 columns, no semicolons, single quotes).
+  Don't format by hand: run `npm run format` in `frontend/`, which also covers `e2e/`. The options are in `.oxfmtrc.json`; `.editorconfig` sets the basics.
+  oxfmt is still 0.x, so its version is pinned exactly.
 - **Checks:** `scripts/check-frontend.sh` runs them all. Fix the code instead of weakening a rule.
   - `npm run lint` (oxlint, also in `e2e/`) checks the types as well. Its rules are in `.oxlintrc.json` and are not repeated here; the messages say what to do instead.
     Warnings fail, and an `.oxlintrc.json` in a subdirectory is ignored.
