@@ -1,0 +1,54 @@
+# Weekly update pull requests. The cooldown gives the community a week to find a malicious or broken version; security
+# updates ignore it. Minor and patch updates share one pull request, a major update gets its own.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: [/frontend, /e2e]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: chore, include: scope }
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # openapi-typescript needs TypeScript 5.9.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+
+  # Spring versions come from the BOMs, so this updates the parent, the BOMs and the plugins.
+  - package-ecosystem: maven
+    directory: /backend
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: chore, include: scope }
+    groups:
+      maven-minor-and-patch:
+        update-types: [minor, patch]
+
+  # A new major Node, Java or PostgreSQL also needs changes outside these files, so do those by hand.
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: chore, include: scope }
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: chore, include: scope }
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: ci, include: scope }
+    groups:
+      actions:
+        patterns: ['*']

@@ -12,6 +12,7 @@ Dockerfile         node build -> maven build (frontend in /static) -> JRE runtim
 ```
 
 Docker is required: PostgreSQL runs in a container for local development, the full stack and the tests.
+`frontend/` and `e2e/` need Node.js 24+ and npm 11.16+ (a recent Node 24 has it); `npm ci` refuses older versions.
 
 ## Local development
 

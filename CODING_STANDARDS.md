@@ -156,6 +156,17 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
   - A test fails without an assertion, and when something writes to `console.error` or `console.warn` (React reports `act()`, `key`
     and DOM mistakes there). Spy on `console` in the test itself only when that output is the expected behaviour.
 
+### npm packages
+
+`.npmrc` in `frontend/` and `e2e/` sets the rules; keep the two files the same.
+
+- **Only versions of at least 7 days old, from the npm registry.** Don't ask for a newer version explicitly (`npm install x@1.2.3`):
+  npm can then hang for minutes instead of failing. Leave the version out, or wait.
+  Only for an urgent security fix: add the package to `min-release-age-exclude` in `.npmrc`, and remove it a week later.
+- **Install scripts don't run unless we allow them.** `npm install` fails on a package with an install script until `allowScripts` in `package.json`
+  says `true` or `false`. Choose `false` when the package works without it, as for `fsevents`, which ships its binary.
+- **Dependabot** (`.github/dependabot.yml`) proposes updates weekly. TypeScript stays on 5.9.
+
 ## End-to-end tests
 
 - **Scope.** `e2e/tests/*.spec.ts` covers only the main user flows across the whole stack. Details and edge cases belong in the backend and component tests.
