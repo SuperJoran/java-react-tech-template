@@ -23,7 +23,7 @@ Docker must be running: local dev, the full stack and the backend tests all need
 # local guardrails (from the root)
 git config core.hooksPath .githooks # once per clone: enables the pre-push hook
 scripts/check-java.sh --fix         # format + all Java checks that need no Docker
-scripts/check-frontend.sh           # all frontend checks that need no Docker and no build
+scripts/check-frontend.sh --fix     # format + all frontend checks that need no Docker and no build
 
 # backend (from backend/)
 ./mvnw spotless:apply               # format the Java code; run it before you finish a change
@@ -33,6 +33,7 @@ scripts/check-frontend.sh           # all frontend checks that need no Docker an
 
 # frontend (from frontend/)
 npm ci
+npm run format                      # format frontend/ and e2e/; run it before you finish a change
 npm run lint && npm test -- --run && npm run build
 npm run dev                         # :5173, proxies /api, /actuator, /openapi.yaml to :8080
 
@@ -55,8 +56,8 @@ end-to-end tests against it, on every push to `main` and on every pull request. 
 test coverage to SonarQube Cloud (`sonar-project.properties`) and fails when the quality gate fails. When you add a source or
 test directory, add it to `sonar-project.properties`.
 
-`scripts/check-java.sh` (Spotless, Checkstyle, `ArchitectureTest`, `ModularityTest`) and `scripts/check-frontend.sh` (oxlint
-with types in `frontend/` and `e2e/`, Vitest) also run in two hooks: when Claude Code finishes a turn (`.claude/settings.json`) and before a `git push`
+`scripts/check-java.sh` (Spotless, Checkstyle, `ArchitectureTest`, `ModularityTest`) and `scripts/check-frontend.sh` (oxfmt and
+oxlint with types in `frontend/` and `e2e/`, Vitest) also run in two hooks: when Claude Code finishes a turn (`.claude/settings.json`) and before a `git push`
 (`.githooks/pre-push`). Never bypass them with `--no-verify`. They don't replace `./mvnw verify` and `npm run build`. When you add
 a check or test class that needs no Docker, make sure the script runs it: `check-frontend.sh` has one `start` line per check.
 The frontend checks need the Node version from `frontend/package.json` and an up-to-date `npm ci` in both `frontend/` and `e2e/`.
