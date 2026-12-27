@@ -18,6 +18,7 @@ openapi-fetch client. Following the REPR pattern there is one function per opera
 | `npm run lint`     | oxlint, types included                                                |
 | `npm run architecture` | dependency-cruiser: rules for the imports                        |
 | `npm run dead-code` | Knip: unused files, exports and packages                            |
+| `npm run contract` | Redocly: rules for `../api/openapi.yaml`                             |
 | `npm run build`    | Typecheck + production build into `dist/`                             |
 
 `generate` runs automatically before `dev`, `test`, `build` and the checks that need it.

@@ -57,7 +57,7 @@ test coverage to SonarQube Cloud (`sonar-project.properties`) and fails when the
 test directory, add it to `sonar-project.properties`.
 
 `scripts/check-java.sh` (Spotless, Checkstyle, `ArchitectureTest`, `ModularityTest`) and `scripts/check-frontend.sh` (oxfmt and
-oxlint with types in `frontend/` and `e2e/`, dependency-cruiser, Knip, Vitest) also run in two hooks: when Claude Code finishes a turn (`.claude/settings.json`) and before a `git push`
+oxlint with types in `frontend/` and `e2e/`, dependency-cruiser, Knip, Redocly for `api/`, Vitest) also run in two hooks: when Claude Code finishes a turn (`.claude/settings.json`) and before a `git push`
 (`.githooks/pre-push`). Never bypass them with `--no-verify`. They don't replace `./mvnw verify` and `npm run build`. When you add
 a check or test class that needs no Docker, make sure the script runs it: `check-frontend.sh` has one `start` line per check.
 The frontend checks need the Node version from `frontend/package.json` and an up-to-date `npm ci` in both `frontend/` and `e2e/`.

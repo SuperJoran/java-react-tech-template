@@ -17,7 +17,7 @@ case ${1:-} in
     ;;
 esac
 
-inputs="frontend e2e api .oxfmtrc.json .editorconfig scripts/check-frontend.sh"
+inputs="frontend e2e api redocly.yaml .oxfmtrc.json .editorconfig scripts/check-frontend.sh"
 
 hashes_of() {
   for path in $inputs; do
@@ -110,7 +110,9 @@ start() {
 start format frontend npm run format:check
 start lint frontend npm run --ignore-scripts lint
 start architecture frontend npm run --ignore-scripts architecture
-start dead-code frontend npm run --ignore-scripts dead-code
+# Knip otherwise reserves about 6 GB at once, which fails on a small machine or container.
+start dead-code frontend env KNIP_DISABLE_RAW_TRANSFER=1 npm run --ignore-scripts dead-code
+start contract frontend npm run contract
 start e2e-lint e2e npm run lint
 start tests frontend npx --no vitest -- run
 

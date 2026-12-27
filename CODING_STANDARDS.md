@@ -2,8 +2,8 @@
 
 Rules for all code in this repository. The `catalog`/`orders` domain is sample code that demonstrates these rules.
 
-The rules in `ArchitectureTest` (`backend/src/test`), `frontend/.dependency-cruiser.mjs` and `frontend/architecture.test.ts` apply as well and
-are not repeated here; their failure messages say what to do instead.
+The rules in `ArchitectureTest` (`backend/src/test`), `frontend/.dependency-cruiser.mjs`, `frontend/architecture.test.ts` and
+`frontend/contract-rules.mjs` apply as well and are not repeated here; their failure messages say what to do instead.
 When you add a deterministic check for a rule in this file, remove the rule here.
 
 ## Comments
@@ -17,10 +17,10 @@ Comments are allowed in the other files, such as YAML, SQL, shell scripts, JSON 
 
 The contract is the source of truth. Never hand-write API DTOs or hand-edit generated code.
 
-1. **Contract.** Edit `api/openapi.yaml`. Every operation gets:
-   - its own tag (PascalCase, equal to the operation name, for example `PlaceOrder`) and an `operationId`;
-   - its own `XxxRequest` and `XxxResponse` schemas (plus `XxxItem` for list entries). Don't share request or response schemas between operations;
-   - errors as `application/problem+json` with the `Problem` schema.
+1. **Contract.** Edit `api/openapi.yaml`, then run `npm run contract` in `frontend/`. Redocly lints it with the rules in `redocly.yaml` and
+   `frontend/contract-rules.mjs`; the messages say what to do. An operation shares no schemas with other operations, except enums and other simple types.
+   For example, `placeOrder` has the tag `PlaceOrder`, the schemas `PlaceOrderRequest`, `PlaceOrderResponse` and, for list entries, `PlaceOrderItem`,
+   and answers every error with `Problem`.
 2. **Backend.** `./mvnw compile` generates `XxxApi` in `be.superjoran.techstack.api` and the models in `be.superjoran.techstack.api.model` (under `target/generated-sources`). Implement each operation in its own class, in the module that owns it. Endpoints stay thin: map API models to a command or query of the module and back.
 3. **Frontend.** `npm run generate` updates `src/api/schema.d.ts`. It runs automatically before dev, build and test, and the file is git-ignored. Add one function per operation in `src/api/endpoints/xxx.ts`, where `xxx` is the `operationId`, and export it from `src/api/index.ts`.
 
