@@ -109,6 +109,8 @@ generated sources are not checked. Fix the code instead of weakening a rule. Bes
 ### Tests
 
 - **Libraries:** JUnit 5, AssertJ, `MockMvcTester`, Awaitility.
+- **Names:** `XxxTest` is a plain JUnit test without Spring or Docker, and also runs in `scripts/check-java.sh`. `XxxTests` starts Spring.
+  Test pure logic with an `XxxTest`.
 - **Spring tests** use `@Import(TestcontainersConfiguration.class)`, which provides one shared Postgres container.
 - **Event flows** are tested per module with `@ApplicationModuleTest` + `Scenario`: publish or trigger the event, then assert the effect.
 - **Data:** tests create their own data and never depend on demo data.
