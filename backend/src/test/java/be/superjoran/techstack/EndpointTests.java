@@ -58,7 +58,10 @@ class EndpointTests {
 
     @Test
     void returnsProblemForUnknownProduct() {
-        assertProblem(mvc.get().uri("/api/products/{id}", UUID.randomUUID()).exchange(), HttpStatus.NOT_FOUND);
+        var result = mvc.get().uri("/api/products/{id}", UUID.randomUUID()).exchange();
+
+        assertProblem(result, HttpStatus.NOT_FOUND);
+        assertThat(result).bodyJson().extractingPath("$.title").isEqualTo("Product not found");
     }
 
     @Test

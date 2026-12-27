@@ -18,4 +18,15 @@ public final class EventPublications {
                 .query(Long.class)
                 .single();
     }
+
+    public long failedMentioning(Object value) {
+        return jdbc.sql(
+                        """
+                        SELECT count(*) FROM public.event_publication
+                        WHERE status = 'FAILED' AND serialized_event LIKE :value\
+                        """)
+                .param("value", "%" + value + "%")
+                .query(Long.class)
+                .single();
+    }
 }

@@ -29,6 +29,7 @@ scripts/check-frontend.sh --fix     # format + all frontend checks that need no 
 ./mvnw spotless:apply               # format the Java code; run it before you finish a change
 ./mvnw verify                       # build + all tests (Testcontainers Postgres)
 ./mvnw test -Dtest=EndpointTests    # one test class
+../scripts/mutation-test.sh         # mutation testing of the changed classes (Docker; minutes)
 ./mvnw spring-boot:run              # :8080, profile local, starts Postgres from ../compose.yaml
 
 # frontend (from frontend/)
@@ -51,13 +52,17 @@ are green for the parts you touched. For changes to `Dockerfile`, `compose.yaml`
 `docker compose --profile app up --build` and `/actuator/health`. For changes to a user flow or to `e2e/`, also run the
 end-to-end tests.
 
+When you changed logic in `backend/src/main/java`, also run `scripts/mutation-test.sh` once, after `./mvnw verify` is green.
+It shows which changes to your new code no test would notice. Follow the `mutation-testing` skill
+(`.claude/skills/mutation-testing/SKILL.md`) for what it reports, and mention what you left open and why. It is information, not a gate.
+
 CI (`.github/workflows/build.yml`) runs the same backend and frontend checks plus `npm audit`, a budget for the size of the JavaScript
 and zizmor (security of the workflows), builds the Docker image and runs the
 end-to-end tests against it, on every push to `main` and on every pull request. Its `sonar` job then sends the code and the
 test coverage to SonarQube Cloud (`sonar-project.properties`) and fails when the quality gate fails. When you add a source or
 test directory, add it to `sonar-project.properties`.
 
-`scripts/check-java.sh` (Spotless, Checkstyle, `ArchitectureTest`, `ModularityTest`) and `scripts/check-frontend.sh` (oxfmt and
+`scripts/check-java.sh` (Spotless, Checkstyle and every `*Test` class, such as `ArchitectureTest` and `ModularityTest`) and `scripts/check-frontend.sh` (oxfmt and
 oxlint with types in `frontend/` and `e2e/`, dependency-cruiser, Knip, Redocly for `api/`, Stylelint, Vitest) also run in two hooks: when Claude Code finishes a turn (`.claude/settings.json`) and before a `git push`
 (`.githooks/pre-push`). Never bypass them with `--no-verify`. They don't replace `./mvnw verify` and `npm run build`. When you add
 a check or test class that needs no Docker, make sure the script runs it: `check-frontend.sh` has one `start` line per check.

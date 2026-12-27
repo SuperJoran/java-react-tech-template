@@ -1,5 +1,6 @@
 #!/bin/sh
-# Runs every Java check that needs no Docker: Spotless, Checkstyle, ArchUnit and Spring Modulith.
+# Runs every Java check that needs no Docker: Spotless, Checkstyle and the plain tests (*Test), which include ArchUnit and
+# Spring Modulith. The *Tests classes start Spring and need Docker: ./mvnw verify runs those.
 #
 #   scripts/check-java.sh         check only (git pre-push hook)
 #   scripts/check-java.sh --fix   format first (Claude Code Stop hook)
@@ -42,7 +43,7 @@ fi
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 # shellcheck disable=SC2086 # goals is a list
-if ! (cd backend && ./mvnw -B -q $goals -Dtest=ArchitectureTest,ModularityTest -DtrimStackTrace=true) >"$log" 2>&1; then
+if ! (cd backend && ./mvnw -B -q $goals "-Dtest=*Test" -DtrimStackTrace=true) >"$log" 2>&1; then
   tail -n 80 "$log"
   exit 1
 fi

@@ -72,7 +72,10 @@ class PlaceOrderScenarioTests {
     void rejectsUnknownProductWith404() {
         assertThatExceptionOfType(UnknownProductException.class)
                 .isThrownBy(() -> placeOrder.handle(new PlaceOrderCommand(UUID.randomUUID(), 1)))
-                .satisfies(e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+                .satisfies(e -> {
+                    assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+                    assertThat(e.getBody().getTitle()).isEqualTo("Product not found");
+                });
     }
 
     @Test
@@ -82,7 +85,10 @@ class PlaceOrderScenarioTests {
 
         assertThatExceptionOfType(InsufficientStockException.class)
                 .isThrownBy(() -> placeOrder.handle(new PlaceOrderCommand(productId, 3)))
-                .satisfies(e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+                .satisfies(e -> {
+                    assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+                    assertThat(e.getBody().getTitle()).isEqualTo("Insufficient stock");
+                });
 
         assertThat(products.findById(productId))
                 .get()

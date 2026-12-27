@@ -27,6 +27,8 @@
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
         <google-java-format.version>2.0.0</google-java-format.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+        <pitest-maven.version>1.31.0</pitest-maven.version>
+        <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
         <openapi.spec>${project.basedir}/../api/openapi.yaml</openapi.spec>
     </properties>
 
@@ -299,6 +301,44 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <!-- Mutation testing, only on demand: scripts/mutation-test.sh. -->
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>${pitest-maven.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>${pitest-junit5-plugin.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <excludedClasses>
+                        <!-- Generated from ../api/openapi.yaml. -->
+                        <param>be.superjoran.techstack.api.*</param>
+                        <!-- Runs only while the Spring context starts, before PIT inserts a mutant: every mutant would
+                             survive. Nested classes are still mutated. -->
+                        <param>be.superjoran.techstack.*Configuration</param>
+                    </excludedClasses>
+                    <excludedTestClasses>
+                        <!-- Check structure, SQL and demo data, not behaviour. -->
+                        <param>be.superjoran.techstack.ArchitectureTest</param>
+                        <param>be.superjoran.techstack.ModularityTest</param>
+                        <param>be.superjoran.techstack.DatabaseSchemaTests</param>
+                        <param>be.superjoran.techstack.DemoDataTests*</param>
+                    </excludedTestClasses>
+                    <!-- Longer than the 10 s that Awaitility and Scenario wait for an event. With a lower value PIT
+                         stops the test first and reports TIMED_OUT instead of the failing assertion. -->
+                    <timeoutConstant>15000</timeoutConstant>
+                    <outputFormats>
+                        <param>XML</param>
+                        <param>HTML</param>
+                    </outputFormats>
+                    <!-- A change to only records or interfaces has nothing to mutate. -->
+                    <failWhenNoMutations>false</failWhenNoMutations>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
