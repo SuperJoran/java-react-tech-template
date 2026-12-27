@@ -8,6 +8,7 @@
   --accent-text: #fff;
   --error-bg: #ffebe9;
   --error-border: #ff8182;
+  --error-text: #cf222e;
   --success-bg: #dafbe1;
   --success-border: #4ac26b;
 
@@ -122,7 +123,7 @@ th {
 }
 
 .out-of-stock {
-  color: #cf222e;
+  color: var(--error-text);
   font-weight: 600;
 }
 
@@ -168,11 +169,6 @@ textarea {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.75rem;
-}
-
-.form-inline h2,
-.form-inline .alert {
-  flex-basis: 100%;
 }
 
 .form-inline input {
@@ -222,4 +218,9 @@ button:disabled {
 .alert-success {
   background: var(--success-bg);
   border-color: var(--success-border);
+}
+
+.form-inline h2,
+.form-inline .alert {
+  flex-basis: 100%;
 }

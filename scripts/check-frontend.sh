@@ -113,6 +113,7 @@ start architecture frontend npm run --ignore-scripts architecture
 # Knip otherwise reserves about 6 GB at once, which fails on a small machine or container.
 start dead-code frontend env KNIP_DISABLE_RAW_TRANSFER=1 npm run --ignore-scripts dead-code
 start contract frontend npm run contract
+start styles frontend npm run styles
 start e2e-lint e2e npm run lint
 start tests frontend npx --no vitest -- run
 

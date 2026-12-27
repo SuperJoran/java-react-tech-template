@@ -156,8 +156,10 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
   - After CreateProduct, `NewProductPage` passes `justCreated` in the navigation state, and the detail page retries a 404 for a few seconds
     (`retryWhileNotFound`). A deep link or an unknown id shows its 404 at once.
   - After PlaceOrder, the detail page loads the product again after a short delay, because the stock arrives through an event.
-- **Layout:** pages in `src/pages`, reusable parts in `src/components`, both with plain CSS.
+- **Layout:** pages in `src/pages`, reusable parts in `src/components`.
   `App` holds only the routes; `main.tsx` and the tests each provide their own router.
+- **Styling:** plain CSS in `src/index.css`, with the colors as custom properties in `:root`. Write class names as literals in `className`
+  (a condition or a template with literals is fine), so that `css-classes.test.ts` can compare them with the CSS. The test knows that React Router sets `active`.
 - **Runtime packages** need approval from the user; the `approved-packages` rule in `.dependency-cruiser.mjs` holds the list.
 - **Tests** use the fetch stub from `src/test/mockFetch.ts`. It answers 500 to a route without a stub, so that a missing stub fails.
   `src/test/setup.ts` makes `Request` accept relative URLs, as browsers do and Node.js does not, so that production code can keep `baseUrl: ''`.
@@ -168,8 +170,9 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
   - `npm run lint` (oxlint, also in `e2e/`) checks the types as well. Its rules are in `.oxlintrc.json` and are not repeated here; the messages say what to do instead.
     Warnings fail, and an `.oxlintrc.json` in a subdirectory is ignored.
   - oxlint checks types with TypeScript 7, `npm run build` with 5.9. When they disagree, the build decides.
-  - `npm run architecture` (dependency-cruiser) checks the imports, `npm run dead-code` (Knip) finds unused files, exports and packages.
-    The architecture test runs with the other tests.
+  - `npm run architecture` (dependency-cruiser) checks the imports, `npm run dead-code` (Knip) finds unused files, exports and packages,
+    `npm run styles` (Stylelint) checks the CSS.
+    The architecture test and the CSS class test run with the other tests.
   - A test fails without an assertion, and when something writes to `console.error` or `console.warn` (React reports `act()`, `key`
     and DOM mistakes there). Spy on `console` in the test itself only when that output is the expected behaviour.
 
