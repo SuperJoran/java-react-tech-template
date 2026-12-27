@@ -23,5 +23,19 @@
       { "property": "waitForTimeout", "message": "No fixed sleep: use a retrying assertion." },
       { "property": "locator", "message": "Use getByRole, getByLabel or getByTestId." }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["tests/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "name": "@playwright/test",
+            "message": "Import test and expect from '../fixtures', which fails a test on browser errors."
+          }
+        ]
+      }
+    }
+  ]
 }

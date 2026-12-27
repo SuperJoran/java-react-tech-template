@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint --disable-nested-config src vite.config.ts architecture.test.ts contract-rules.test.ts css-classes.test.ts contract-rules.mjs stylelint.config.mjs .dependency-cruiser.mjs",
+    "budget": "node bundle-budget.mjs",
+    "lint": "oxlint --disable-nested-config src vite.config.ts architecture.test.ts contract-rules.test.ts css-classes.test.ts contract-rules.mjs bundle-budget.mjs stylelint.config.mjs .dependency-cruiser.mjs",
     "architecture": "depcruise --config .dependency-cruiser.mjs --output-type err-long src",
     "dead-code": "knip",
     "styles": "stylelint --max-warnings 0 \"src/**/*.css\"",

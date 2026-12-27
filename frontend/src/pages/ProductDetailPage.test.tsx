@@ -54,6 +54,7 @@ describe('ProductDetailPage', () => {
     renderAt(`/products/${id}`)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(`Product ${id} not found`)
+    expect(screen.getByRole('heading', { level: 1, name: 'Product' })).toBeInTheDocument()
     expect(calls).toHaveLength(1)
     expect(screen.queryByText('Loading…')).not.toBeInTheDocument()
     expect(screen.queryByRole('form')).not.toBeInTheDocument()

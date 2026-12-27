@@ -179,6 +179,7 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
   - `npm run architecture` (dependency-cruiser) checks the imports, `npm run dead-code` (Knip) finds unused files, exports and packages,
     `npm run styles` (Stylelint) checks the CSS.
     The architecture test and the CSS class test run with the other tests.
+  - `npm run budget`, after `npm run build`, fails when the JavaScript is larger than the budget in `bundle-budget.mjs`. Only CI runs it.
   - A test fails without an assertion, and when something writes to `console.error` or `console.warn` (React reports `act()`, `key`
     and DOM mistakes there). Spy on `console` in the test itself only when that output is the expected behaviour.
 
@@ -192,10 +193,14 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
 - **Install scripts don't run unless we allow them.** `npm install` fails on a package with an install script until `allowScripts` in `package.json`
   says `true` or `false`. Choose `false` when the package works without it, as for `fsevents`, which ships its binary.
 - **Dependabot** (`.github/dependabot.yml`) proposes updates weekly. TypeScript stays on 5.9.
+  It never proposes a new major Node, Java or PostgreSQL, and skips the `maven` image, because its tag hides the Java version. Do those by hand.
 
 ## End-to-end tests
 
 - **Scope.** `e2e/tests/*.spec.ts` covers only the main user flows across the whole stack. Details and edge cases belong in the backend and component tests.
 - **Data:** tests create their own data with unique names and never depend on demo data or an empty database.
+- **Browser errors:** import `test` and `expect` from `e2e/fixtures.ts`. Every test then fails on an uncaught error, a `console.error` or a 5xx response.
+  A 4xx response is allowed, because the frontend expects some, such as the 404 right after CreateProduct.
+- **Accessibility:** `accessibility.spec.ts` scans every page with axe. Add a new page or state to it; fix a violation instead of disabling the rule.
 - **Eventual consistency:** wait with retrying assertions (`expect(...).toPass()`).
   This also applies to commands on data from another module: PlaceOrder answers 404 until `orders` has processed `ProductCreated`.

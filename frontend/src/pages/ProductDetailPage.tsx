@@ -32,6 +32,7 @@ export function ProductDetailPage() {
       <p>
         <Link to="/products">← Back to products</Link>
       </p>
+      {error !== undefined && !product && <h1>Product</h1>}
       <ErrorMessage error={error} />
       {loading && !product && <p>Loading…</p>}
       {product && (

@@ -51,7 +51,8 @@ are green for the parts you touched. For changes to `Dockerfile`, `compose.yaml`
 `docker compose --profile app up --build` and `/actuator/health`. For changes to a user flow or to `e2e/`, also run the
 end-to-end tests.
 
-CI (`.github/workflows/build.yml`) runs the same backend and frontend checks plus `npm audit`, builds the Docker image and runs the
+CI (`.github/workflows/build.yml`) runs the same backend and frontend checks plus `npm audit`, a budget for the size of the JavaScript
+and zizmor (security of the workflows), builds the Docker image and runs the
 end-to-end tests against it, on every push to `main` and on every pull request. Its `sonar` job then sends the code and the
 test coverage to SonarQube Cloud (`sonar-project.properties`) and fails when the quality gate fails. When you add a source or
 test directory, add it to `sonar-project.properties`.
@@ -61,6 +62,10 @@ oxlint with types in `frontend/` and `e2e/`, dependency-cruiser, Knip, Redocly f
 (`.githooks/pre-push`). Never bypass them with `--no-verify`. They don't replace `./mvnw verify` and `npm run build`. When you add
 a check or test class that needs no Docker, make sure the script runs it: `check-frontend.sh` has one `start` line per check.
 The frontend checks need the Node version from `frontend/package.json` and an up-to-date `npm ci` in both `frontend/` and `e2e/`.
+
+Another hook, `.claude/hooks/ask-guardrail-change.sh`, asks the user before Claude Code edits a file that defines a check (configuration,
+architecture tests, hooks, workflows). It only sees the Edit and Write tools: don't change such a file through Bash to avoid the question.
+When you add, rename or remove such a file, update the list in the hook.
 
 ## Coding standards
 
