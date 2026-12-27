@@ -59,6 +59,7 @@ jobs:
       - run: npm run lint
       - run: npm run architecture
       - run: npm run dead-code
+      - run: npm run contract
       - run: npm test -- --run --coverage
       - run: npm run build
       - uses: actions/upload-artifact@v7
