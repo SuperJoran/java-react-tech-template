@@ -12,10 +12,7 @@ export interface RetryOptions {
  * once. For reads that are eventually consistent with a write the user just did (a product created a moment ago only
  * shows up in the storefront once the backend has processed its event).
  */
-export async function retryWhileNotFound<T>(
-  load: () => Promise<T>,
-  { attempts, delayMs }: RetryOptions,
-): Promise<T> {
+export async function retryWhileNotFound<T>(load: () => Promise<T>, { attempts, delayMs }: RetryOptions): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {
       return await load()

@@ -7,10 +7,7 @@ const options = { attempts: 3, delayMs: 0 }
 
 describe('retryWhileNotFound', () => {
   it('returns the first successful result after 404s', async () => {
-    const load = vi
-      .fn<() => Promise<string>>()
-      .mockRejectedValueOnce(notFound())
-      .mockResolvedValueOnce('found')
+    const load = vi.fn<() => Promise<string>>().mockRejectedValueOnce(notFound()).mockResolvedValueOnce('found')
 
     await expect(retryWhileNotFound(load, options)).resolves.toBe('found')
     expect(load).toHaveBeenCalledTimes(2)

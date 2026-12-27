@@ -39,9 +39,7 @@ export function ProductsPage() {
                   <Link to={`/products/${product.id}`}>{product.name}</Link>
                 </td>
                 <td className="num">{formatPrice(product.price)}</td>
-                <td className={product.stock === 0 ? 'num out-of-stock' : 'num'}>
-                  {product.stock}
-                </td>
+                <td className={product.stock === 0 ? 'num out-of-stock' : 'num'}>{product.stock}</td>
               </tr>
             ))}
           </tbody>

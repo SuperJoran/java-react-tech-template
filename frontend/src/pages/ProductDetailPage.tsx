@@ -27,10 +27,7 @@ export function ProductDetailPage() {
   const { productId = '' } = useParams()
   const justCreated = isJustCreated(useLocation().state)
   const load = useCallback(
-    () =>
-      justCreated
-        ? retryWhileNotFound(() => getProduct(productId), NEW_PRODUCT_RETRY)
-        : getProduct(productId),
+    () => (justCreated ? retryWhileNotFound(() => getProduct(productId), NEW_PRODUCT_RETRY) : getProduct(productId)),
     [productId, justCreated],
   )
   const { data: product, error, loading, reload } = useAsync(load)
