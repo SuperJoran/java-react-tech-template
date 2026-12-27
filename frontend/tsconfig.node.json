@@ -23,5 +23,5 @@
     "noImplicitReturns": true,
     "allowUnreachableCode": false
   },
-  "include": ["vite.config.ts", "architecture.test.ts", "contract-rules.test.ts"]
+  "include": ["vite.config.ts", "architecture.test.ts", "contract-rules.test.ts", "css-classes.test.ts"]
 }
