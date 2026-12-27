@@ -37,5 +37,5 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
 }
 
 function asProblem(error: unknown): Problem | undefined {
-  return typeof error === 'object' && error !== null ? (error as Problem) : undefined
+  return typeof error === 'object' && error !== null ? error : undefined
 }

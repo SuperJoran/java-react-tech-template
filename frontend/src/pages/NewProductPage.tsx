@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { createProduct } from '../api'
 import { ErrorMessage } from '../components/ErrorMessage'
@@ -13,14 +13,15 @@ export function NewProductPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<unknown>()
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setSubmitting(true)
     setError(undefined)
+    const trimmedDescription = description.trim()
     try {
       const created = await createProduct({
         name: name.trim(),
-        description: description.trim() || undefined,
+        ...(trimmedDescription ? { description: trimmedDescription } : {}),
         price: Number(price),
         stock: Number(stock),
       })

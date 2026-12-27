@@ -28,7 +28,9 @@ export function mockFetch(routes: Record<string, Reply | Handler>) {
 
     const route = routes[`${call.method} ${call.path}`]
     const reply = typeof route === 'function' ? route(call) : route
-    if (!reply) return json(500, { title: 'Unmocked route', detail: `${call.method} ${call.path}` })
+    if (!reply) {
+      return json(500, { title: 'Unmocked route', detail: `${call.method} ${call.path}` })
+    }
     return json(reply.status, reply.body)
   })
   vi.stubGlobal('fetch', fetchMock)

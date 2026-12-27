@@ -21,7 +21,9 @@ export async function retryWhileNotFound<T>(
       return await load()
     } catch (error) {
       const notFound = error instanceof ApiError && error.status === 404
-      if (!notFound || attempt >= attempts) throw error
+      if (!notFound || attempt >= attempts) {
+        throw error
+      }
       await new Promise((resolve) => setTimeout(resolve, delayMs))
     }
   }

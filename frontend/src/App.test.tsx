@@ -25,7 +25,7 @@ describe('App', () => {
     })
     renderAt('/')
 
-    const row = (await screen.findByRole('link', { name: 'Coffee mug' })).closest('tr')!
+    const row = await screen.findByRole('row', { name: /Coffee mug/ })
     expect(within(row).getByText('12.50')).toBeInTheDocument()
     expect(within(row).getByText('7')).toBeInTheDocument()
   })
@@ -115,7 +115,7 @@ describe('App', () => {
     })
     renderAt('/orders')
 
-    const row = (await screen.findByRole('link', { name: 'Coffee mug' })).closest('tr')!
+    const row = await screen.findByRole('row', { name: /Coffee mug/ })
     expect(within(row).getByText('2')).toBeInTheDocument()
     expect(within(row).getByText('25.00')).toBeInTheDocument()
   })

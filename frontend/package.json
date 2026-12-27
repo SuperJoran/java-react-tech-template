@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint --disable-nested-config",
+    "lint": "oxlint --disable-nested-config src vite.config.ts",
     "preview": "vite preview",
     "generate": "openapi-typescript ../api/openapi.yaml -o src/api/schema.d.ts",
     "predev": "npm run generate",
+    "prelint": "npm run generate",
     "prebuild": "npm run generate",
     "pretest": "npm run generate",
     "test": "vitest",
@@ -34,6 +35,7 @@
     "jsdom": "^31.3.0",
     "openapi-typescript": "^7.13.0",
     "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "typescript": "~5.9.3",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"

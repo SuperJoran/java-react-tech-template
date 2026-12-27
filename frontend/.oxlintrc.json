@@ -1,11 +1,46 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
+  "plugins": ["eslint", "react", "typescript", "oxc", "unicorn", "jsx-a11y", "import", "promise"],
   "options": {
-    "denyWarnings": true
+    "typeAware": true,
+    "typeCheck": true,
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error",
+    "respectEslintDisableDirectives": false
   },
+  "categories": { "correctness": "error", "suspicious": "error" },
   "rules": {
+    "react/react-in-jsx-scope": "off",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "@testing-library/jest-dom/vitest"] }],
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["error", { "allowConstantExport": true }]
-  }
+    "react/only-export-components": ["error", { "allowConstantExport": true }],
+    "react/no-danger": "error",
+    "complexity": ["error", { "max": 10 }],
+    "max-depth": ["error", 3],
+    "max-lines": ["error", 300],
+    "max-params": ["error", 4],
+    "curly": ["error", "all"],
+    "no-console": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-deprecated": "error",
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+    "no-restricted-globals": [
+      "error",
+      { "name": "fetch", "message": "Call an endpoint function from src/api; only src/api/client.ts talks HTTP." }
+    ],
+    "no-restricted-properties": [
+      "error",
+      { "object": "window", "property": "fetch", "message": "Call an endpoint function from src/api; only src/api/client.ts talks HTTP." },
+      { "object": "globalThis", "property": "fetch", "message": "Call an endpoint function from src/api; only src/api/client.ts talks HTTP." },
+      { "object": "self", "property": "fetch", "message": "Call an endpoint function from src/api; only src/api/client.ts talks HTTP." }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/api/client.ts"],
+      "rules": { "no-restricted-globals": "off", "no-restricted-properties": "off" }
+    }
+  ]
 }

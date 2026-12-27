@@ -19,9 +19,13 @@ export interface ProductDetailState {
   justCreated?: boolean
 }
 
+function isJustCreated(state: unknown): boolean {
+  return typeof state === 'object' && state !== null && 'justCreated' in state && state.justCreated === true
+}
+
 export function ProductDetailPage() {
   const { productId = '' } = useParams()
-  const justCreated = (useLocation().state as ProductDetailState | null)?.justCreated === true
+  const justCreated = isJustCreated(useLocation().state)
   const load = useCallback(
     () =>
       justCreated

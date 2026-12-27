@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { placeOrder, type PlaceOrderResponse } from '../api'
 import { formatPrice } from '../format'
 import { ErrorMessage } from './ErrorMessage'
@@ -15,7 +15,7 @@ export function OrderForm({ productId, onOrdered }: OrderFormProps) {
   const [error, setError] = useState<unknown>()
   const [order, setOrder] = useState<PlaceOrderResponse>()
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setSubmitting(true)
     setError(undefined)
