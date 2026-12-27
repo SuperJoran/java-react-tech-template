@@ -34,6 +34,9 @@ updates:
     cooldown: { default-days: 7 }
     commit-message: { prefix: chore, include: scope }
     ignore:
+      # In maven:3.9-eclipse-temurin-25 Dependabot reads 3.9 as the version, so a new Java looks like a minor update of
+      # Maven and `ignore` cannot tell them apart. The 3.9 tag already gets the patches.
+      - dependency-name: maven
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
 
