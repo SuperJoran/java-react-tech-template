@@ -145,14 +145,16 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
 
 ## Frontend
 
-- **API calls** go only through the typed `openapi-fetch` client in `src/api/client.ts`. Errors surface as `ApiError` carrying the `Problem`; show its `detail` to the user.
+- **API calls:** errors surface as `ApiError` carrying the `Problem`; show its `detail` to the user.
 - **Same-origin requests** (`baseUrl: ''`): in production Spring Boot serves the build from `classpath:/static`, with an SPA fallback to `index.html`.
 - **Styling and layout:**
   - plain CSS, no UI library;
   - pages in `src/pages`, reusable parts in `src/components`;
   - tests next to the component (`*.test.tsx`), using the fetch stub from `src/test/mockFetch.ts`.
 - **Checks:** `scripts/check-frontend.sh` runs them all. Fix the code instead of weakening a rule.
-  - Lint warnings fail `npm run lint`, and an `.oxlintrc.json` in a subdirectory is ignored.
+  - `npm run lint` (oxlint, also in `e2e/`) checks the types as well. Its rules are in `.oxlintrc.json` and are not repeated here; the messages say what to do instead.
+    Warnings fail, and an `.oxlintrc.json` in a subdirectory is ignored.
+  - oxlint checks types with TypeScript 7, `npm run build` with 5.9. When they disagree, the build decides.
   - A test fails without an assertion, and when something writes to `console.error` or `console.warn` (React reports `act()`, `key`
     and DOM mistakes there). Spy on `console` in the test itself only when that output is the expected behaviour.
 
@@ -171,5 +173,4 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
 
 - **Scope.** `e2e/tests/*.spec.ts` covers only the main user flows across the whole stack. Details and edge cases belong in the backend and component tests.
 - **Data:** tests create their own data with unique names and never depend on demo data or an empty database.
-- **Locators:** by role, label or test id, as a user would find the element; no CSS classes.
-- **Eventual consistency:** wait with retrying assertions (`expect(...).toPass()`), never with a fixed sleep.
+- **Eventual consistency:** wait with retrying assertions (`expect(...).toPass()`).

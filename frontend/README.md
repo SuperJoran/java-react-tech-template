@@ -14,7 +14,7 @@ openapi-fetch client. Following the REPR pattern there is one function per opera
 | `npm run generate` | Generate `src/api/schema.d.ts` from `../api/openapi.yaml`             |
 | `npm run dev`      | Dev server; proxies `/api`, `/actuator`, `/openapi.yaml` to `:8080`   |
 | `npm test`         | Vitest + Testing Library (`npm test -- --run` for a single run)       |
-| `npm run lint`     | oxlint                                                                |
+| `npm run lint`     | oxlint, types included                                                |
 | `npm run build`    | Typecheck + production build into `dist/`                             |
 
 `generate` runs automatically before `dev`, `test` and `build`.

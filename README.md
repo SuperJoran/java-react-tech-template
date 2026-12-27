@@ -18,6 +18,7 @@ Docker is required: PostgreSQL runs in a container for local development, the fu
 
 ```bash
 git config core.hooksPath .githooks       # once per clone: Java and frontend checks before every push
+npm --prefix frontend ci && npm --prefix e2e ci   # once per clone: the frontend checks need the packages of both
 cd backend && ./mvnw spring-boot:run      # :8080, starts Postgres from compose.yaml (spring-boot-docker-compose)
 cd frontend && npm ci && npm run dev      # :5173, proxies /api to :8080
 ```

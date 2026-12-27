@@ -42,7 +42,7 @@ docker compose down -v              # reset the dev database
 
 # end-to-end (from e2e/, with the full stack running)
 npm ci && npx playwright install chromium
-npm run typecheck && npm test       # E2E_BASE_URL overrides http://localhost:8080
+npm run lint && npm run typecheck && npm test # E2E_BASE_URL overrides http://localhost:8080
 ```
 
 A change is done when `./mvnw verify` (backend) and `npm run lint && npm test -- --run && npm run build` (frontend)
@@ -55,11 +55,11 @@ end-to-end tests against it, on every push to `main` and on every pull request. 
 test coverage to SonarQube Cloud (`sonar-project.properties`) and fails when the quality gate fails. When you add a source or
 test directory, add it to `sonar-project.properties`.
 
-`scripts/check-java.sh` (Spotless, Checkstyle, `ArchitectureTest`, `ModularityTest`) and `scripts/check-frontend.sh` (oxlint,
-types, Vitest) also run in two hooks: when Claude Code finishes a turn (`.claude/settings.json`) and before a `git push`
+`scripts/check-java.sh` (Spotless, Checkstyle, `ArchitectureTest`, `ModularityTest`) and `scripts/check-frontend.sh` (oxlint
+with types in `frontend/` and `e2e/`, Vitest) also run in two hooks: when Claude Code finishes a turn (`.claude/settings.json`) and before a `git push`
 (`.githooks/pre-push`). Never bypass them with `--no-verify`. They don't replace `./mvnw verify` and `npm run build`. When you add
 a check or test class that needs no Docker, make sure the script runs it: `check-frontend.sh` has one `start` line per check.
-The frontend checks need the Node version from `frontend/package.json` and an up-to-date `npm ci` in `frontend/`.
+The frontend checks need the Node version from `frontend/package.json` and an up-to-date `npm ci` in both `frontend/` and `e2e/`.
 
 ## Coding standards
 

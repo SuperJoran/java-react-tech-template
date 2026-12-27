@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "oxc", "unicorn", "import", "promise"],
+  "options": {
+    "typeAware": true,
+    "typeCheck": true,
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error",
+    "respectEslintDisableDirectives": false
+  },
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "curly": ["error", "all"],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-deprecated": "error",
+    "no-restricted-globals": [
+      "error",
+      { "name": "setTimeout", "message": "No fixed sleep: use a retrying assertion." }
+    ],
+    "no-restricted-properties": [
+      "error",
+      { "property": "waitForTimeout", "message": "No fixed sleep: use a retrying assertion." },
+      { "property": "locator", "message": "Use getByRole, getByLabel or getByTestId." }
+    ]
+  }
+}

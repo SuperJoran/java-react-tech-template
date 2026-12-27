@@ -76,6 +76,7 @@ require_packages() {
 
 require_node
 require_packages frontend
+require_packages e2e
 
 logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
@@ -96,8 +97,9 @@ start() {
   checks="$checks $name:$dir:$!"
 }
 
-start lint frontend npm run lint
-start types frontend npm run typecheck
+# --ignore-scripts skips prelint: `generate` ran above, and must not rewrite the types while other checks read them.
+start lint frontend npm run --ignore-scripts lint
+start e2e-lint e2e npm run lint
 start tests frontend npx --no vitest -- run
 
 failed=false
