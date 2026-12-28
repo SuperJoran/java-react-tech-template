@@ -22,7 +22,7 @@ services:
     profiles: [app]
     build:
       context: .
-    image: java-tech-stack:latest
+    image: ${APP_IMAGE:-java-tech-stack:latest}
     ports:
       - "8080:8080"
     environment:

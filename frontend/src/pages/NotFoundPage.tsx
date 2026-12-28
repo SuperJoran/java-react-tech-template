@@ -5,7 +5,7 @@ export function NotFoundPage() {
     <section>
       <h1>Page not found</h1>
       <p>
-        <Link to="/products">Go to the products</Link>
+        <Link to="/">Go to the home page</Link>
       </p>
     </section>
   )

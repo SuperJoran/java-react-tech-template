@@ -1,7 +1,21 @@
 # Java Tech Stack
 
-A template for a full-stack web application: a Spring Boot backend and a React frontend that share one OpenAPI contract and ship as a
-single Docker image. The small web shop inside (products and orders) is sample code that shows the patterns. Replace it with your own domain.
+A full-stack web application: a Spring Boot backend and a React frontend that share one OpenAPI contract and ship as a single Docker image.
+
+<!-- template:start -->
+## Using this template
+
+1. Create a repository with **Use this template** on GitHub.
+2. In the new repository, open **Actions → Initialize project → Run workflow**, and fill in the base package (`com.acme.webshop`) and the
+   name of the application (`Web Shop`). The workflow renames the project, runs the checks that need no Docker, and pushes the result to
+   the branch you ran it on. That commit also deletes the workflow, its script and this section.
+3. Pull, and start with [Getting started](#getting-started).
+
+If your organization doesn't let workflows push to that branch, run `scripts/init-template.sh com.acme.webshop "Web Shop"` in a clone instead,
+followed by `scripts/check-java.sh --fix` and `scripts/check-frontend.sh --fix`, and commit the result.
+
+The application starts almost empty: one operation, `GET /api/app-info`, shows the way from the contract to the page. Keep it or replace it.
+<!-- template:end -->
 
 | Folder | What it is |
 |---|---|
@@ -29,7 +43,7 @@ cd backend && ./mvnw spring-boot:run  # http://localhost:8080, also starts Postg
 cd frontend && npm run dev            # http://localhost:5173, open this one
 ```
 
-The database starts with a few demo products and orders. `docker compose down -v` resets it.
+Put demo data for local development in `backend/src/main/resources/db/demo-data/R__demo_data.sql`. `docker compose down -v` resets the database.
 
 To start `TechStackApplication` from IntelliJ, use the Spring profile `local` and run a Maven build first.
 
@@ -66,20 +80,8 @@ Set `E2E_BASE_URL` to test another address, such as `http://localhost:5173`.
 
 ## How it works
 
-The backend is one application, split into modules that each own their data. Modules don't call each other: they publish events, and the
-arrows show who listens to whom.
-
-```
-storefront ──► orders ──► catalog
-     │                       ▲
-     └───────────────────────┘
-```
-
-- `catalog` creates products.
-- `orders` takes orders and keeps the stock.
-- `storefront` answers every read, from its own copy of the data.
-
-Because events are processed after the fact, a new product or order can take a moment to show up.
+The backend is one application, split into modules that each own their data. A module publishes events about its changes, and other modules
+listen to them. Because events are processed after the fact, a change can take a moment to show up in another module.
 
 A new API operation starts in `api/openapi.yaml`. The build then generates a Java interface for the backend to implement and the
 TypeScript types for the frontend. [`CODING_STANDARDS.md`](CODING_STANDARDS.md) explains this workflow and the other conventions.
@@ -98,11 +100,11 @@ apm audit --ci                                    # check for local edits
 To update a skill, change its `ref` in `apm.yml` and run `apm install`. Don't edit an installed skill by hand. The project's own skills
 are in the same folder and APM leaves them alone.
 
-## Using this template
+## Continuous integration
 
 CI runs on GitHub Actions and sends the code to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=SuperJoran_java-tech-template).
-It skips that step until you set it up for your own project:
+It skips that step until you set it up:
 
 1. Import the repository at https://sonarcloud.io and turn off Automatic Analysis (Administration → Analysis Method).
-2. Set `sonar.organization` and `sonar.projectKey` in `sonar-project.properties`, and change the link above.
+2. Check that `sonar.organization` and `sonar.projectKey` in `sonar-project.properties` match the project.
 3. Add the token as a repository secret: `gh secret set SONAR_TOKEN`.

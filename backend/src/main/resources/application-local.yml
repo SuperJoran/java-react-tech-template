@@ -2,7 +2,7 @@
 # Never activate this profile in production.
 spring:
   flyway:
-    # Adds the demo catalog (repeatable migration R__demo_data.sql) on top of the regular migrations.
+    # Adds the demo data (repeatable migration R__demo_data.sql) on top of the regular migrations.
     locations: classpath:db/migration,classpath:db/demo-data
   # Starts the postgres service from compose.yaml in the project root (spring-boot-docker-compose, dev only, not in
   # the jar; skipped in tests). Maven resource filtering replaces the project.basedir placeholder with the absolute

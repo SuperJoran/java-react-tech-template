@@ -26,7 +26,7 @@ class SpaFallbackConfigurationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"orders", "orders/history"})
+    @ValueSource(strings = {"page", "page/details"})
     void fallsBackToIndexForClientRoute(String path) throws IOException {
         assertThat(resolver.getResource(path, LOCATION)).isEqualTo(INDEX);
     }

@@ -43,6 +43,7 @@ class ArchitectureTest {
                         "a module owns its tables and never reads those of another module; "
                                 + "set @Table(schema = \"<module>\") and get other modules' data through their "
                                 + "queries package, or keep a copy fed by their events")
+                .allowEmptyShould(true)
                 .check(CLASSES);
     }
 
@@ -92,6 +93,7 @@ class ArchitectureTest {
                 .should()
                 .beRecords()
                 .because("a domain event is immutable")
+                .allowEmptyShould(true)
                 .check(CLASSES);
     }
 

@@ -34,7 +34,7 @@ class WebInfrastructureTests {
 
     @Test
     void fallsBackToIndexForClientRoutes() {
-        assertThat(mvc.get().uri("/orders/history"))
+        assertThat(mvc.get().uri("/page/details"))
                 .hasStatusOk()
                 .hasContentTypeCompatibleWith(MediaType.TEXT_HTML)
                 .bodyText()

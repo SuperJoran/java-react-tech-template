@@ -3,7 +3,7 @@
 # Needs Docker, like the tests it runs. Survivors are information, so they don't fail the script.
 #
 #   scripts/mutation-test.sh                  classes changed since origin/HEAD, reports only the changed lines
-#   scripts/mutation-test.sh ProductStock...  these classes, reports every line
+#   scripts/mutation-test.sh MyClass...       these classes, reports every line
 #   scripts/mutation-test.sh --all            the whole backend
 #
 # Includes uncommitted and untracked files. MUTATION_THREADS (default 4) sets the number of parallel JVMs; each one

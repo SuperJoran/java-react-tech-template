@@ -15,7 +15,7 @@
     <artifactId>tech-stack</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>java-tech-stack</name>
-    <description>Spring Boot + Spring Modulith backend for my personal Java tech stack</description>
+    <description>Spring Boot + Spring Modulith backend</description>
 
     <properties>
         <java.version>25</java.version>

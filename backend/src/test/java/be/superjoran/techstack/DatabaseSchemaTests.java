@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import(TestcontainersConfiguration.class)
 class DatabaseSchemaTests {
 
-    private static final List<String> CHECKED_SCHEMAS = List.of("catalog", "orders", "storefront", "public");
+    private static final List<String> CHECKED_SCHEMAS = List.of("public");
 
     @Autowired DataSource dataSource;
 
@@ -35,14 +35,7 @@ class DatabaseSchemaTests {
 
         assertThat(tables)
                 .containsExactlyInAnyOrder(
-                        "catalog.product",
-                        "orders.product_stock",
-                        "orders.purchase_order",
-                        "storefront.product",
-                        "storefront.purchase_order",
-                        "public.flyway_schema_history",
-                        "public.event_publication",
-                        "public.event_publication_archive");
+                        "public.flyway_schema_history", "public.event_publication", "public.event_publication_archive");
     }
 
     @Test

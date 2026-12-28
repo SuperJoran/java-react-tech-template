@@ -1,6 +1,6 @@
 name: java-tech-template
 version: 1.0.0
-description: Agent skills for the Java Tech Stack template
+description: Agent skills for Java Tech Stack
 author: superjoran
 # Which agent platforms to deploy to.
 # Resolution order: --target flag > this field > 'apm config set target'
