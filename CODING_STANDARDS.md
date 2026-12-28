@@ -20,11 +20,14 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
 ### Modules
 
 - **What a module is.** Spring Modulith modules are the direct subpackages of `be.superjoran.techstack`: `catalog`, `orders`, `storefront` and `api` (`api` is OPEN).
-- **Package layout.** Business logic lives in `internal`, endpoints in `web`, and the domain events the module publishes in `events`.
+- **Package layout.** Business logic lives in `internal`, endpoints in `web`, the domain events the module publishes in `events`,
+  and the reads it offers to other modules in `queries`.
 - **Module boundaries.** Native SQL never touches another module's tables; `ArchitectureTest` only checks the entities.
-  The only part of a module others may use is its `events` package, exposed as a named interface (`@NamedInterface("events")` in its `package-info.java`).
-- **No bidirectional flows.** When two modules would need each other's events, split the responsibilities, so that the data flows one way.
-  The usual split is write versus read: the modules that own the data handle the commands, and a separate read module (here `storefront`) combines their events into read models for the queries.
+  The only parts of a module others may use are its `events` and `queries` packages, each exposed as a named interface
+  (`@NamedInterface("events")` or `@NamedInterface("queries")` in its `package-info.java`). Add `queries` only when another module needs it.
+- **No bidirectional flows.** Dependencies between modules point one way, and both events and queries count: when `orders` calls the queries of `catalog`,
+  `catalog` cannot listen to the events of `orders`. When two modules would need each other, split the responsibilities.
+  One way is to split write from read: the modules that own the data handle the commands, and a separate read module (here `storefront`) combines their events into read models for the queries.
 - **No shared kernels.** Shared kernels (a common module with everybody's events) are not used: an event belongs to the module that publishes it.
 
 ### CQRS and domain events
@@ -32,16 +35,31 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
 - **Commands and queries are separate.**
   - **Commands** change state and return at most an id or a result value. They are handled by a `@Transactional` command handler or service method
     in the module that owns the data (`catalog`: CreateProduct; `orders`: PlaceOrder).
-  - **Queries** never change state. They read from the module's own tables or read model and return records/DTOs.
+  - **Queries** never change state. They read from the module's own tables or read model, or call the `queries` of another module, and return records/DTOs.
     In the sample all queries (ListProducts, GetProduct, ListOrders) are served by `storefront`, the read side, from its own read models.
   - Every endpoint maps to exactly one command or one query.
-  - Reads are eventually consistent with the writes: right after a command the read side may not show its effect yet (for example a 404 on GetProduct right after CreateProduct).
+  - Reads from a copy fed by events are eventually consistent with the writes: right after a command the read side may not show its effect yet (for example a 404 on GetProduct right after CreateProduct).
     Tests wait for it with Awaitility; the frontend retries briefly where the user would otherwise see it.
-- **Modules talk to each other only through domain events.**
+- **Between modules: events for changes, direct calls for reads.** A module never changes another module's state through a direct call;
+  it publishes an event, and the other module changes its own state.
+- **Domain events.**
   - An event describes something that happened, in the past tense (`ProductCreated`, `OrderPlaced`, `StockChanged`). It carries only ids and values, no entities.
   - Events live in the module that publishes them, in `<module>.events` (`catalog.events`, `orders.events`), exposed as `@NamedInterface("events")`.
   - An event carries everything its consumers need (for example `OrderPlaced` includes the product name and the total), so consumers never have to ask the publisher.
-- **Data from another module.** A module that needs it keeps its own copy in its own schema, updated from that module's events. It does not query the other module synchronously. Accept that this copy is eventually consistent.
+- **Data from another module.** Call the other module's `queries` by default. The sample has no such call; it would look like this:
+
+  ```java
+  // catalog.queries: the interface and its result; catalog.internal implements it
+  public interface ProductLookup {
+      Optional<ProductSummary> findProduct(UUID id);
+  }
+
+  public record ProductSummary(UUID id, String name) {}
+  ```
+
+  In an `@ApplicationModuleTest` of the calling module, replace the interface with a `@MockitoBean`.
+- **A copy of another module's data.** Keep one, in the module's own schema and updated from the other module's events, only when the module joins, filters or sorts on the data,
+  enforces an invariant with it, or has to work independently of the other module. Accept that this copy is eventually consistent. The sample shows this pattern:
   - `orders` takes a new product with its initial stock from `ProductCreated` into `orders.product_stock`, and owns the stock from then on.
   - `storefront` combines `ProductCreated`, `StockChanged` and `OrderPlaced` into its read models `storefront.product` and `storefront.purchase_order`.
 - **Invariants stay within one transaction of the owning module.** A rule like "never sell more than is in stock" is checked and enforced in the command that changes the data,
