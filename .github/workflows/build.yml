@@ -120,6 +120,9 @@ jobs:
   # Builds the image once and runs the end-to-end tests against that same image.
   docker:
     runs-on: ubuntu-latest
+    env:
+      # Read by compose.yaml. Not the name of the project: scripts/init-template.sh cannot change this file.
+      APP_IMAGE: app:ci
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -131,7 +134,7 @@ jobs:
           push: false
           # Loads the image under the name compose.yaml uses, for the end-to-end tests below.
           load: true
-          tags: java-tech-stack:latest
+          tags: ${{ env.APP_IMAGE }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

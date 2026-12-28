@@ -1,7 +1,11 @@
 # AGENTS.md
 
-This is a **template repo**: the `catalog`/`orders`/`storefront` domain is sample code that shows the patterns. Follow the patterns, and
-leave the sample's business logic as it is unless asked.
+A full-stack web application: a Spring Boot backend and a React frontend that share one OpenAPI contract.
+
+<!-- template:start -->
+This is a **template repo**: keep it free of business logic. `scripts/init-template.sh` renames it in a new project, so when you add the
+name of the template or its package in a new spelling, extend the list in that script.
+<!-- template:end -->
 
 - **Before you change or review code**, read [`CODING_STANDARDS.md`](CODING_STANDARDS.md): contract-first workflow, modules and events,
   database, tests, frontend. When a request conflicts with it, say so.

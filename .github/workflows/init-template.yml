@@ -1,0 +1,60 @@
+name: Initialize project
+
+# Run this once in a new repository that was created from the template. The commit it pushes also deletes this workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Base package, for example com.acme.webshop
+        required: true
+        type: string
+      name:
+        description: Name of the application, for example Web Shop
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  initialize:
+    # Never in the template itself.
+    if: github.repository != 'SuperJoran/java-tech-template'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # pushes the renamed project
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+        working-directory: frontend
+      - run: npm ci --ignore-scripts
+        working-directory: e2e
+      # Through the environment, so that an input is never run as code.
+      - run: scripts/init-template.sh "$PACKAGE" "$NAME"
+        env:
+          PACKAGE: ${{ inputs.package }}
+          NAME: ${{ inputs.name }}
+      # The new names change the layout and the order of the imports. A failing check stops the push.
+      - run: scripts/check-java.sh --fix
+      - run: scripts/check-frontend.sh --fix
+      - name: Commit and push
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          git commit --quiet --message 'chore: initialize the project from the template'
+          git push "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:$GITHUB_REF"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
