@@ -41,8 +41,8 @@ class ArchitectureTest {
                 .should(beMappedToTheSchemaOfTheirModule())
                 .because(
                         "a module owns its tables and never reads those of another module; "
-                                + "set @Table(schema = \"<module>\") and keep a copy of other modules' data, "
-                                + "fed by their events")
+                                + "set @Table(schema = \"<module>\") and get other modules' data through their "
+                                + "queries package, or keep a copy fed by their events")
                 .check(CLASSES);
     }
 
@@ -92,6 +92,35 @@ class ArchitectureTest {
                 .should()
                 .beRecords()
                 .because("a domain event is immutable")
+                .check(CLASSES);
+    }
+
+    @Test
+    void exposesOnlyInterfacesAndValuesAsQueries() {
+        classes()
+                .that()
+                .resideInAPackage(ROOT + ".*.queries..")
+                .should()
+                .beInterfaces()
+                .orShould()
+                .beRecords()
+                .orShould()
+                .beEnums()
+                .because("other modules see only the queries and their results; implement the interface in internal")
+                .allowEmptyShould(true)
+                .check(CLASSES);
+    }
+
+    @Test
+    void keepsInternalsOutOfQueries() {
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + ".*.queries..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage(ROOT + ".*.internal..")
+                .because("a query returns records of its own package, never entities or other internals")
+                .allowEmptyShould(true)
                 .check(CLASSES);
     }
 
