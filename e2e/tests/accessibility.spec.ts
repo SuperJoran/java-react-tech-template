@@ -38,9 +38,11 @@ test('the pages with a product and an order are accessible', async ({ page, requ
   await expectAccessible(page)
 
   await page.getByLabel('Quantity').fill('1')
+  const orderPlaced = page.getByRole('status')
   await expect(async () => {
     await page.getByRole('button', { name: 'Place order' }).click()
-    await expect(page.getByRole('status')).toBeVisible({ timeout: 1_000 })
+    await expect(orderPlaced.or(page.getByRole('alert'))).toBeVisible()
+    expect(await orderPlaced.isVisible()).toBe(true)
   }).toPass({ timeout: 10_000 })
   await expectAccessible(page)
 
