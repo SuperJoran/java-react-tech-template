@@ -77,7 +77,7 @@ git grep --cached -Ilz -e '' -- . ':!.github/workflows' ':!.claude/skills' |
           "tech-stack"                    => $ENV{SLUG},
           "techstack"                     => $ENV{DATABASE},
           "SuperJoran_java-tech-template" => $ENV{SONAR_KEY},
-          "java-tech-template"            => $ENV{SLUG},
+          "java-react-tech-template"      => $ENV{SLUG},
           "superjoran"                    => $ENV{OWNER},
         );
         $old = join "|", map { quotemeta } sort { length $b <=> length $a } keys %new;

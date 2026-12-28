@@ -20,8 +20,8 @@ concurrency:
 
 jobs:
   initialize:
-    # Never in the template itself.
-    if: github.repository != 'SuperJoran/java-tech-template'
+    # Never in the template itself: Settings → Template repository is on there, and off in a repository created from it.
+    if: ${{ !github.event.repository.is_template }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # pushes the renamed project
