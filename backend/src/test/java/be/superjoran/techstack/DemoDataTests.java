@@ -1,9 +1,8 @@
 package be.superjoran.techstack;
 
-import java.util.List;
+import java.util.Arrays;
 
-import javax.sql.DataSource;
-
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +11,6 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
@@ -20,20 +18,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class DemoDataTests {
 
-    private static final List<String> DEMO_PRODUCT_IDS =
-            List.of(
-                    "00000000-0000-0000-0000-000000000001",
-                    "00000000-0000-0000-0000-000000000002",
-                    "00000000-0000-0000-0000-000000000003",
-                    "00000000-0000-0000-0000-000000000004",
-                    "00000000-0000-0000-0000-000000000005");
-
-    private static List<String> demoProductIdsIn(DataSource dataSource) {
-        return JdbcClient.create(dataSource)
-                .sql("SELECT id::text FROM catalog.product WHERE id::text IN (:ids)")
-                .param("ids", DEMO_PRODUCT_IDS)
-                .query(String.class)
-                .list();
+    private static boolean hasDemoData(Flyway flyway) {
+        return Arrays.stream(flyway.info().applied()).anyMatch(info -> info.getScript().endsWith("R__demo_data.sql"));
     }
 
     @Nested
@@ -42,59 +28,11 @@ class DemoDataTests {
     @Import(WithLocalProfile.DedicatedPostgres.class)
     class WithLocalProfile {
 
-        @Autowired DataSource dataSource;
+        @Autowired Flyway flyway;
 
         @Test
         void loadsDemoData() {
-            assertThat(demoProductIdsIn(dataSource)).containsExactlyInAnyOrderElementsOf(DEMO_PRODUCT_IDS);
-        }
-
-        @Test
-        void seedsProductsConsistentlyAcrossModules() {
-            var mismatches =
-                    JdbcClient.create(dataSource)
-                            .sql(
-                                    """
-                                    SELECT c.id::text FROM catalog.product c
-                                    LEFT JOIN orders.product_stock o ON o.id = c.id
-                                    LEFT JOIN storefront.product s ON s.id = c.id
-                                    WHERE c.id::text IN (:ids)
-                                      AND (o.id IS NULL OR s.id IS NULL
-                                           OR (o.name, o.price) IS DISTINCT FROM (c.name, c.price)
-                                           OR (s.name, s.description, s.price)
-                                              IS DISTINCT FROM (c.name, c.description, c.price)
-                                           OR (s.stock, s.version) IS DISTINCT FROM (o.stock, o.version))\
-                                    """)
-                            .param("ids", DEMO_PRODUCT_IDS)
-                            .query(String.class)
-                            .list();
-
-            assertThat(mismatches).isEmpty();
-        }
-
-        @Test
-        void seedsOrdersConsistentlyAcrossModules() {
-            var jdbc = JdbcClient.create(dataSource);
-            var orders =
-                    jdbc.sql(
-                                    """
-                                    SELECT id || ' ' || product_id || ' ' || product_name || ' ' || quantity
-                                           || ' ' || total || ' ' || placed_at
-                                    FROM orders.purchase_order ORDER BY id\
-                                    """)
-                            .query(String.class)
-                            .list();
-            var storefrontOrders =
-                    jdbc.sql(
-                                    """
-                                    SELECT id || ' ' || product_id || ' ' || product_name || ' ' || quantity
-                                           || ' ' || total || ' ' || placed_at
-                                    FROM storefront.purchase_order ORDER BY id\
-                                    """)
-                            .query(String.class)
-                            .list();
-
-            assertThat(orders).isNotEmpty().isEqualTo(storefrontOrders);
+            assertThat(hasDemoData(flyway)).isTrue();
         }
 
         @TestConfiguration(proxyBeanMethods = false)
@@ -113,11 +51,11 @@ class DemoDataTests {
     @Import(TestcontainersConfiguration.class)
     class WithoutProfile {
 
-        @Autowired DataSource dataSource;
+        @Autowired Flyway flyway;
 
         @Test
         void loadsNoDemoData() {
-            assertThat(demoProductIdsIn(dataSource)).isEmpty();
+            assertThat(hasDemoData(flyway)).isFalse();
         }
     }
 }

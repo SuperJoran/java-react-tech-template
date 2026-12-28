@@ -1,6 +1,7 @@
 # Coding standards
 
-Rules for all code in this repository. The `catalog`/`orders` domain is sample code that demonstrates these rules.
+Rules for all code in this repository. The examples come from an imaginary web shop: `catalog` creates products,
+`orders` takes orders and keeps the stock, and `storefront` answers the reads.
 
 Rules that an automated check enforces are not repeated here; the failure messages say what to do instead. The checks are Spotless,
 Checkstyle, `ArchitectureTest`, `ModularityTest` and `DatabaseSchemaTests` for the backend, and those in `scripts/check-frontend.sh` and CI
@@ -19,7 +20,8 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
 
 ### Modules
 
-- **What a module is.** Spring Modulith modules are the direct subpackages of `be.superjoran.techstack`: `catalog`, `orders`, `storefront` and `api` (`api` is OPEN).
+- **What a module is.** Spring Modulith modules are the direct subpackages of `be.superjoran.techstack`: `api` (generated, OPEN), `system`
+  (tells which application is running) and your own. Add a new module to `ModularityTest`.
 - **Package layout.** Business logic lives in `internal`, endpoints in `web`, the domain events the module publishes in `events`,
   and the reads it offers to other modules in `queries`.
 - **Module boundaries.** Native SQL never touches another module's tables; `ArchitectureTest` only checks the entities.
@@ -27,7 +29,7 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
   (`@NamedInterface("events")` or `@NamedInterface("queries")` in its `package-info.java`). Add `queries` only when another module needs it.
 - **No bidirectional flows.** Dependencies between modules point one way, and both events and queries count: when `orders` calls the queries of `catalog`,
   `catalog` cannot listen to the events of `orders`. When two modules would need each other, split the responsibilities.
-  One way is to split write from read: the modules that own the data handle the commands, and a separate read module (here `storefront`) combines their events into read models for the queries.
+  One way is to split write from read: the modules that own the data handle the commands, and a separate read module (such as `storefront`) combines their events into read models for the queries.
 - **No shared kernels.** Shared kernels (a common module with everybody's events) are not used: an event belongs to the module that publishes it.
 
 ### CQRS and domain events
@@ -36,7 +38,6 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
   - **Commands** change state and return at most an id or a result value. They are handled by a `@Transactional` command handler or service method
     in the module that owns the data (`catalog`: CreateProduct; `orders`: PlaceOrder).
   - **Queries** never change state. They read from the module's own tables or read model, or call the `queries` of another module, and return records/DTOs.
-    In the sample all queries (ListProducts, GetProduct, ListOrders) are served by `storefront`, the read side, from its own read models.
   - Every endpoint maps to exactly one command or one query.
   - Reads from a copy fed by events are eventually consistent with the writes: right after a command the read side may not show its effect yet (for example a 404 on GetProduct right after CreateProduct).
     Tests wait for it with Awaitility; the frontend retries briefly where the user would otherwise see it.
@@ -46,7 +47,7 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
   - An event describes something that happened, in the past tense (`ProductCreated`, `OrderPlaced`, `StockChanged`). It carries only ids and values, no entities.
   - Events live in the module that publishes them, in `<module>.events` (`catalog.events`, `orders.events`), exposed as `@NamedInterface("events")`.
   - An event carries everything its consumers need (for example `OrderPlaced` includes the product name and the total), so consumers never have to ask the publisher.
-- **Data from another module.** Call the other module's `queries` by default. The sample has no such call; it would look like this:
+- **Data from another module.** Call the other module's `queries` by default. For example:
 
   ```java
   // catalog.queries: the interface and its result; catalog.internal implements it
@@ -59,14 +60,14 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
 
   In an `@ApplicationModuleTest` of the calling module, replace the interface with a `@MockitoBean`.
 - **A copy of another module's data.** Keep one, in the module's own schema and updated from the other module's events, only when the module joins, filters or sorts on the data,
-  enforces an invariant with it, or has to work independently of the other module. Accept that this copy is eventually consistent. The sample shows this pattern:
+  enforces an invariant with it, or has to work independently of the other module. Accept that this copy is eventually consistent. For example:
   - `orders` takes a new product with its initial stock from `ProductCreated` into `orders.product_stock`, and owns the stock from then on.
   - `storefront` combines `ProductCreated`, `StockChanged` and `OrderPlaced` into its read models `storefront.product` and `storefront.purchase_order`.
 - **Invariants stay within one transaction of the owning module.** A rule like "never sell more than is in stock" is checked and enforced in the command that changes the data,
   not across modules: PlaceOrder locks the `orders.product_stock` row, checks and lowers the stock, and stores the order in one transaction.
 - **Outbox pattern (Spring Modulith event publication registry).**
   - Publish with `ApplicationEventPublisher` inside the command's transaction. The registry (`public.event_publication`) stores the event in the same transaction, which makes it the transactional outbox. An event is never lost and never published for a rolled-back change.
-  - Listeners must be idempotent, because an event can be delivered more than once (for example on resubmission after a failure). Events can also arrive out of order. The sample shows two techniques, both as a single conditional SQL statement so that concurrent deliveries are safe as well:
+  - Listeners must be idempotent, because an event can be delivered more than once (for example on resubmission after a failure). Events can also arrive out of order. Use one of two techniques, both as a single conditional SQL statement so that concurrent deliveries are safe as well:
     - insert keyed by the event's id and do nothing when it is already there (`INSERT ... ON CONFLICT (id) DO NOTHING`): `ProductCreated` into `orders.product_stock` and `storefront.product`, `OrderPlaced` into `storefront.purchase_order`;
     - send the aggregate's version along and only apply a higher one (`UPDATE ... WHERE version < :version`): `StockChanged` into `storefront.product`.
       An event that overtook the one creating the row (a `StockChanged` before its `ProductCreated`) fails, so its publication stays incomplete and can be resubmitted.
@@ -118,14 +119,14 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
 - **Reads:** load data with `useAsync(load)`. `load` must be stable (an endpoint function or a `useCallback`), because a new function starts a new load.
   While `reload` runs, the previous data stays visible.
 - **Eventual consistency:** only wait where the user just changed something.
-  - After CreateProduct, `NewProductPage` passes `justCreated` in the navigation state, and the detail page retries a 404 for a few seconds
-    (`retryWhileNotFound`). A deep link or an unknown id shows its 404 at once.
+  - After CreateProduct, the form passes `justCreated` in the navigation state, and the detail page retries a 404 for a few seconds.
+    A deep link or an unknown id shows its 404 at once.
   - After PlaceOrder, the detail page loads the product again after a short delay, because the stock arrives through an event.
 - **Layout:** pages in `src/pages`, reusable parts in `src/components`.
   `App` holds only the routes; `main.tsx` and the tests each provide their own router.
 - **Styling:** plain CSS in `src/index.css`.
 - **Tests** describe what the user sees. Page tests start the whole app with `renderAt(path)` from `src/test/renderAt.tsx`.
-  - `mockFetch(on('GET /api/products', { status: 200, body: { products: [] } }))` from `src/test/mockFetch.ts` stubs the backend. The route, status and body
+  - `mockFetch(on('GET /api/app-info', { status: 200, body: { name: 'my-app' } }))` from `src/test/mockFetch.ts` stubs the backend. The route, status and body
     are typed from the contract. Pass a function for a reply that changes, waits or throws (a network error). `client.ts` exports the contract's types as `ApiPaths` for it.
     TypeScript does not report an extra field in the body that a function returns; everything else it does.
     A route without a stub answers 500, so that a missing stub fails.

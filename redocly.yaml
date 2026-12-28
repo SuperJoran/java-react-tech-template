@@ -15,7 +15,7 @@ rules:
   no-invalid-schema-examples: error
   operation-tag-defined: error
   paths-kebab-case: error
-  # The template has no security and no license, tags only repeat the operation, and not every operation can fail with a 4xx.
+  # The API has no security and no license, tags only repeat the operation, and not every operation can fail with a 4xx.
   info-license: off
   operation-4xx-response: off
   security-defined: off

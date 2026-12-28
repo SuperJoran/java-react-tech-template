@@ -22,14 +22,12 @@ class ModularityTest {
     @Test
     void detectsExpectedModules() {
         assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
-                .containsExactlyInAnyOrder("api", "catalog", "orders", "storefront");
+                .containsExactlyInAnyOrder("api", "system");
     }
 
     @Test
     void pointsModuleDependenciesOneWay() {
-        assertThat(dependenciesOf("catalog")).containsExactlyInAnyOrder("api");
-        assertThat(dependenciesOf("orders")).containsExactlyInAnyOrder("api", "catalog");
-        assertThat(dependenciesOf("storefront")).containsExactlyInAnyOrder("api", "catalog", "orders");
+        assertThat(dependenciesOf("system")).containsExactlyInAnyOrder("api");
     }
 
     @Test
@@ -38,8 +36,8 @@ class ModularityTest {
 
         assertThat(Path.of("target", "spring-modulith-docs"))
                 .isDirectoryContaining("glob:**/components.puml")
-                .isDirectoryContaining("glob:**/module-catalog.puml")
-                .isDirectoryContaining("glob:**/module-catalog.adoc");
+                .isDirectoryContaining("glob:**/module-system.puml")
+                .isDirectoryContaining("glob:**/module-system.adoc");
     }
 
     private Stream<String> dependenciesOf(String module) {

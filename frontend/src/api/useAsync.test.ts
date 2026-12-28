@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { useAsync } from './useAsync'
 
-const fast = () => Promise.resolve('second product')
+const fast = () => Promise.resolve('second answer')
 const pending = () => new Promise<string>(() => {})
 
 describe('useAsync', () => {
@@ -16,13 +16,13 @@ describe('useAsync', () => {
 
     rerender({ load: fast })
     expect(result.current).toMatchObject({ data: undefined, loading: true })
-    await waitFor(() => expect(result.current).toMatchObject({ data: 'second product', loading: false }))
+    await waitFor(() => expect(result.current).toMatchObject({ data: 'second answer', loading: false }))
 
     await act(async () => {
-      answers.pop()?.('first product')
+      answers.pop()?.('first answer')
       await Promise.resolve()
     })
-    expect(result.current.data).toBe('second product')
+    expect(result.current.data).toBe('second answer')
   })
 
   it('ignores the late error of a previous load', async () => {
@@ -34,17 +34,17 @@ describe('useAsync', () => {
     const { result, rerender } = renderHook(({ load }) => useAsync(load), { initialProps: { load: slow } })
 
     rerender({ load: fast })
-    await waitFor(() => expect(result.current.data).toBe('second product'))
+    await waitFor(() => expect(result.current.data).toBe('second answer'))
 
     await act(async () => {
       failures.pop()?.(new Error('Too late'))
       await Promise.resolve()
     })
-    expect(result.current).toMatchObject({ data: 'second product', error: undefined })
+    expect(result.current).toMatchObject({ data: 'second answer', error: undefined })
   })
   it('forgets the data of the previous load', async () => {
     const { result, rerender } = renderHook(({ load }) => useAsync(load), { initialProps: { load: fast } })
-    await waitFor(() => expect(result.current.data).toBe('second product'))
+    await waitFor(() => expect(result.current.data).toBe('second answer'))
 
     rerender({ load: pending })
 

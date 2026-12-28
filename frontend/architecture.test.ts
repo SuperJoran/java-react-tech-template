@@ -149,7 +149,7 @@ describe('guardrails', () => {
         'frontend/src/App.tsx',
         'frontend/src/index.css',
         'e2e/playwright.config.ts',
-        'e2e/tests/place-order.spec.ts',
+        'e2e/tests/accessibility.spec.ts',
       ]),
     )
   })
