@@ -84,6 +84,20 @@ Because events are processed after the fact, a new product or order can take a m
 A new API operation starts in `api/openapi.yaml`. The build then generates a Java interface for the backend to implement and the
 TypeScript types for the frontend. [`CODING_STANDARDS.md`](CODING_STANDARDS.md) explains this workflow and the other conventions.
 
+## Agent skills
+
+[APM](https://microsoft.github.io/apm/) manages the third-party skills for coding agents: `apm.yml` lists them and `apm.lock.yaml` pins them.
+The installed files in `.claude/skills/` are committed, so you only need APM (`brew install apm`) to change them:
+
+```bash
+apm install <owner>/<repo>#<tag> --skill <name>   # add a skill
+apm install --frozen                              # restore the locked versions
+apm audit --ci                                    # check for local edits
+```
+
+To update a skill, change its `ref` in `apm.yml` and run `apm install`. Don't edit an installed skill by hand. The project's own skills
+are in the same folder and APM leaves them alone.
+
 ## Using this template
 
 CI runs on GitHub Actions and sends the code to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=SuperJoran_java-tech-template).
