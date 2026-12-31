@@ -13,6 +13,12 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+    # JDBC batch inserts: off by default, and only possible because primary keys come from a sequence.
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+        order_inserts: true
   # Docker Compose (spring.docker.compose.file) is configured in application-local.yml.
   mvc:
     problemdetails:

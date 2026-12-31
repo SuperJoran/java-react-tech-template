@@ -7,7 +7,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` })
 const json = (schema?: object) => ({ 'application/json': schema ? { schema } : {} })
 const problem = (schema: object = ref('Problem')) => ({ 'application/problem+json': { schema } })
-const object = (properties: object = { id: { type: 'string' } }) => ({ type: 'object', properties })
+const uuid = { type: 'string', format: 'uuid' }
+const number = { type: 'integer' }
+const object = (properties: object = { id: uuid }) => ({ type: 'object', properties })
 
 function operation(operationId: string, name: string, responses: object, request?: object) {
   return {
@@ -39,7 +41,7 @@ function validParts() {
     responses: { Failed: { description: 'Failed', content: problem() } },
     schemas: {
       ListCartsResponse: object({ carts: { type: 'array', items: ref('ListCartsItem') } }),
-      ListCartsItem: object({ id: { type: 'string' }, status: ref('CartStatus') }),
+      ListCartsItem: object({ id: uuid, status: ref('CartStatus') }),
       AddCartRequest: object({ status: ref('CartStatus'), address: ref('AddCartAddress') }),
       AddCartAddress: object({ street: { type: 'string' } }),
       AddCartResponse: object(),
@@ -50,6 +52,16 @@ function validParts() {
 }
 
 type Parts = ReturnType<typeof validParts>
+
+const respondWith =
+  (properties: object, extraSchemas: object = {}) =>
+  ({ schemas }: Parts) =>
+    Object.assign(schemas, extraSchemas, { AddCartResponse: object(properties) })
+
+const filterBy =
+  (name: string, schema: object) =>
+  ({ list }: Parts) =>
+    Object.assign(list, { parameters: [{ name, in: 'query', schema }] })
 
 function contract(change: (parts: Parts) => void): object {
   const parts = validParts()
@@ -68,6 +80,7 @@ function contract(change: (parts: Parts) => void): object {
 const tag = 'contract/operation-tag'
 const schemas = 'contract/own-schemas'
 const errors = 'contract/problem-errors'
+const ids = 'contract/uuid-ids'
 
 const cases: [description: string, rules: string[], change: (parts: Parts) => void][] = [
   ['a list, a request with a nested object, an operation without a body and a shared enum', [], () => {}],
@@ -147,9 +160,7 @@ const cases: [description: string, rules: string[], change: (parts: Parts) => vo
   [
     'the list entry of another operation',
     [schemas],
-    (parts) => {
-      parts.schemas.AddCartResponse = object({ carts: { type: 'array', items: ref('ListCartsItem') } })
-    },
+    respondWith({ carts: { type: 'array', items: ref('ListCartsItem') } }),
   ],
   [
     'an inline request',
@@ -174,26 +185,12 @@ const cases: [description: string, rules: string[], change: (parts: Parts) => vo
       }
     },
   ],
-  [
-    'an inline list entry',
-    [schemas],
-    (parts) => {
-      parts.schemas.AddCartResponse = object({ lines: { type: 'array', items: object() } })
-    },
-  ],
-  [
-    'an inline nested object',
-    [schemas],
-    (parts) => {
-      parts.schemas.AddCartResponse = object({ address: object() })
-    },
-  ],
+  ['an inline list entry', [schemas], respondWith({ lines: { type: 'array', items: object() } })],
+  ['an inline nested object', [schemas], respondWith({ address: object() })],
   [
     'a list entry without the suffix Item',
     [schemas],
-    (parts) => {
-      parts.schemas.AddCartResponse = object({ lines: { type: 'array', items: ref('AddCartAddress') } })
-    },
+    respondWith({ lines: { type: 'array', items: ref('AddCartAddress') } }),
   ],
   [
     'a response without a schema',
@@ -239,6 +236,11 @@ const cases: [description: string, rules: string[], change: (parts: Parts) => vo
       responses.Failed.content = problem({ type: 'string' })
     },
   ],
+  ['a number as id', [ids], respondWith({ id: number })],
+  ['a number as id in a shared schema', [ids], respondWith({ cartId: ref('CartNumber') }, { CartNumber: number })],
+  ['an id without a format', [ids], respondWith({ cartId: { type: 'string' } })],
+  ['a number as id in a parameter', [ids], filterBy('cartId', number)],
+  ['a uuid as id in a parameter', [], filterBy('cartId', uuid)],
   [
     'a schema that nothing uses',
     ['no-unused-components'],

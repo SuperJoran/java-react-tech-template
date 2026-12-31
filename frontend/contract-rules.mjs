@@ -153,11 +153,38 @@ function problemErrors() {
   }
 }
 
+function checkId(name, schema, ctx) {
+  if (/^id$|Id$/.test(name) && follow(ctx, schema).node?.format !== 'uuid') {
+    ctx.report({
+      message: `Give ${name} the type string with format uuid: the API shows public ids, never a primary key.`,
+      location: schema.location,
+    })
+  }
+}
+
+function uuidIds() {
+  return {
+    Parameter(parameter, ctx) {
+      checkId(parameter.name, child({ node: parameter, location: ctx.location }, 'schema'), ctx)
+    },
+    Schema(schema, ctx) {
+      for (const property of childrenOf({ node: schema, location: ctx.location }, 'properties')) {
+        checkId(property.key, property, ctx)
+      }
+    },
+  }
+}
+
 export default function contractRules() {
   return {
     id: 'contract',
     rules: {
-      oas3: { 'operation-tag': operationTag, 'own-schemas': ownSchemas, 'problem-errors': problemErrors },
+      oas3: {
+        'operation-tag': operationTag,
+        'own-schemas': ownSchemas,
+        'problem-errors': problemErrors,
+        'uuid-ids': uuidIds,
+      },
     },
   }
 }

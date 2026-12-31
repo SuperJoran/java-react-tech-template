@@ -56,6 +56,44 @@ class DatabaseSchemaTests {
     }
 
     @Test
+    void namesEverySequenceAfterItsTable() {
+        var otherSequences =
+                JdbcClient.create(dataSource)
+                        .sql(
+                                """
+                                SELECT s.oid::regclass::text FROM pg_class s
+                                WHERE s.relkind = 'S' AND NOT EXISTS (
+                                    SELECT 1 FROM pg_class t
+                                    WHERE t.relkind = 'r' AND t.relnamespace = s.relnamespace
+                                      AND s.relname = t.relname || '_seq')\
+                                """)
+                        .query(String.class)
+                        .list();
+
+        assertThat(otherSequences)
+                .as("sequences not named <table>_seq (create one yourself instead of using SERIAL or IDENTITY)")
+                .isEmpty();
+    }
+
+    @Test
+    void makesEveryPublicIdRequiredAndUnique() {
+        var tables =
+                JdbcClient.create(dataSource)
+                        .sql(
+                                """
+                                SELECT t.oid::regclass::text FROM pg_class t
+                                JOIN pg_attribute a ON a.attrelid = t.oid AND a.attname = 'public_id'
+                                WHERE t.relkind = 'r' AND NOT (a.attnotnull AND EXISTS (
+                                    SELECT 1 FROM pg_constraint c
+                                    WHERE c.conrelid = t.oid AND c.contype = 'u' AND c.conkey = ARRAY[a.attnum]))\
+                                """)
+                        .query(String.class)
+                        .list();
+
+        assertThat(tables).as("tables where public_id is not NOT NULL and UNIQUE").isEmpty();
+    }
+
+    @Test
     void namesEveryConstraintByConvention() {
         var constraints = constraints();
 
