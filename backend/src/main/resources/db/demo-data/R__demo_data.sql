@@ -1,4 +1,5 @@
 -- Demo data for local development. Only loaded with the `local` profile (application-local.yml adds
 -- classpath:db/demo-data to spring.flyway.locations); never in production.
--- Repeatable: Flyway reapplies it after every change, so give the rows fixed ids and insert them with
--- ON CONFLICT DO NOTHING. SQL inserts publish no events: also fill the copies that other modules keep.
+-- Repeatable: Flyway reapplies it after every change, so give the rows a fixed public_id and insert them with
+-- ON CONFLICT (public_id) DO NOTHING. Take the id from the sequence (nextval), never a fixed number: the application
+-- would generate the same one later. SQL inserts publish no events: also fill the copies that other modules keep.

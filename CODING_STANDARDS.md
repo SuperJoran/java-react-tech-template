@@ -35,7 +35,7 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
 ### CQRS and domain events
 
 - **Commands and queries are separate.**
-  - **Commands** change state and return at most an id or a result value. They are handled by a `@Transactional` command handler or service method
+  - **Commands** change state and return at most a public id or a result value. They are handled by a `@Transactional` command handler or service method
     in the module that owns the data (`catalog`: CreateProduct; `orders`: PlaceOrder).
   - **Queries** never change state. They read from the module's own tables or read model, or call the `queries` of another module, and return records/DTOs.
   - Every endpoint maps to exactly one command or one query.
@@ -68,7 +68,7 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
 - **Outbox pattern (Spring Modulith event publication registry).**
   - Publish with `ApplicationEventPublisher` inside the command's transaction. The registry (`public.event_publication`) stores the event in the same transaction, which makes it the transactional outbox. An event is never lost and never published for a rolled-back change.
   - Listeners must be idempotent, because an event can be delivered more than once (for example on resubmission after a failure). Events can also arrive out of order. Use one of two techniques, both as a single conditional SQL statement so that concurrent deliveries are safe as well:
-    - insert keyed by the event's id and do nothing when it is already there (`INSERT ... ON CONFLICT (id) DO NOTHING`): `ProductCreated` into `orders.product_stock` and `storefront.product`, `OrderPlaced` into `storefront.purchase_order`;
+    - insert keyed by the event's id and do nothing when it is already there (`INSERT ... ON CONFLICT (public_id) DO NOTHING`): `ProductCreated` into `orders.product_stock` and `storefront.product`, `OrderPlaced` into `storefront.purchase_order`;
     - send the aggregate's version along and only apply a higher one (`UPDATE ... WHERE version < :version`): `StockChanged` into `storefront.product`.
       An event that overtook the one creating the row (a `StockChanged` before its `ProductCreated`) fails, so its publication stays incomplete and can be resubmitted.
   - Completed publications are deleted (`completion-mode: delete`). Incomplete ones stay in the registry and can be resubmitted.
@@ -78,6 +78,41 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
 
 - **OSIV is off** (`spring.jpa.open-in-view=false`).
 - **Schema changes go through Flyway.** Hibernate only validates (`ddl-auto: validate`).
+- **Two ids.** An entity has a primary key for the database, and a public id for everyone else:
+
+  | | Primary key | Public id |
+  |---|---|---|
+  | Entity | `Long id`, from a sequence | `UUID publicId`, set in Java |
+  | Table | `id BIGINT` | `public_id UUID` |
+  | Used in | foreign keys and joins inside the module | the contract, events, queries, and results of commands |
+
+  ```java
+  @Id
+  @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "product_seq")
+  @SequenceGenerator(name = "product_seq", schema = "catalog", sequenceName = "product_seq", allocationSize = 50)
+  private Long id;
+
+  @Column(nullable = false, updatable = false)
+  private UUID publicId = UUID.randomUUID();
+  ```
+
+  ```sql
+  CREATE SEQUENCE catalog.product_seq INCREMENT BY 50;
+  CREATE TABLE catalog.product
+  (
+      id        BIGINT NOT NULL,
+      public_id UUID   NOT NULL,
+      CONSTRAINT pk_product PRIMARY KEY (id),
+      CONSTRAINT uq_product_public_id UNIQUE (public_id)
+  );
+  ```
+
+  - Outside the module the public id is simply called `id` or `productId`. Endpoints and listeners look an entity up with `findByPublicId`.
+  - A copy of another module's data has its own primary key, and takes the `public_id` of the original.
+    A column that refers to another module's data without a copy is called `<name>_public_id`.
+  - An entity that nobody outside the module refers to, such as an order line, needs no public id.
+  - Native SQL that inserts a row takes the id from `nextval('catalog.product_seq')`.
+  - Never sort on a primary key or give it a meaning: it has gaps, and is not in order of creation.
 
 ### Errors
 
@@ -102,7 +137,7 @@ Versions come from the Spring Boot and Spring Modulith BOMs. Don't change versio
   When you add a module, add its schema to `CHECKED_SCHEMAS` in `DatabaseSchemaTests`; otherwise its names are not checked.
 - **Constraints and indexes.** After the prefix and table name, `uq_` and `ix_` names list the columns (`uq_product_name`), and `ck_` names state
   the rule (`ck_product_stock_stock_not_negative`).
-  - Declare keys as table constraints (`CONSTRAINT pk_product PRIMARY KEY (id)`), not inline (`id UUID PRIMARY KEY`).
+  - Declare keys as table constraints (`CONSTRAINT pk_product PRIMARY KEY (id)`), not inline (`id BIGINT PRIMARY KEY`).
 - **Migrations.** They live flat in `backend/src/main/resources/db/migration/` with the next free zero-padded version and a double underscore, for example `V004__add_order_status.sql`.
   - A new module's first migration creates its schema (`CREATE SCHEMA IF NOT EXISTS ...`).
   - Never edit a migration that has already been released; add a new one.

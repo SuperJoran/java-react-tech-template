@@ -10,6 +10,7 @@ rules:
   contract/operation-tag: error
   contract/own-schemas: error
   contract/problem-errors: error
+  contract/uuid-ids: error
   no-duplicated-tag-names: error
   no-http-verbs-in-paths: error
   no-invalid-schema-examples: error
